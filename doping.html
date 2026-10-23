@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Class Doping Experiment — Cellular Automata</title>
+    <meta name="description" content="Progressive multi-class doping experiment for elementary cellular automata. Observe how a base rule responds as dopant rules from different classes are introduced one by one.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* ── Page-specific overrides ─────────────────────────────────── */
+        body { padding: 16px; }
+
+        .doping-layout {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 18px;
+            align-items: start;
+        }
+
+        /* ── Header nav ──────────────────────────────────────────────── */
+        .page-nav {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .page-nav a {
+            padding: 7px 18px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+            border: 1px solid rgba(255,255,255,0.12);
+            color: var(--text-muted);
+        }
+        .page-nav a:hover { color: var(--text-primary); border-color: rgba(255,255,255,0.3); }
+        .page-nav a.active {
+            background: linear-gradient(135deg, #0284c7, #9333ea);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 4px 14px rgba(147,51,234,0.4);
+        }
+
+        /* ── Control Panel tweaks ────────────────────────────────────── */
+        .panel {
+            position: sticky;
+            top: 16px;
+            max-height: calc(100vh - 32px);
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(56,189,248,0.3) transparent;
+        }
+        .panel::-webkit-scrollbar { width: 4px; }
+        .panel::-webkit-scrollbar-thumb { background: rgba(56,189,248,0.3); border-radius: 2px; }
+
+        /* ── Dopant List ─────────────────────────────────────────────── */
+        #dopant-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .dopant-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 8px;
+            padding: 6px 8px;
+            transition: border-color 0.2s;
+        }
+        .dopant-row:hover { border-color: rgba(255,255,255,0.18); }
+        .dr-color-chip {
+            width: 10px;
+            height: 28px;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+        .dopant-row select.dr-rule-sel {
+            flex: 1;
+            padding: 5px 6px;
+            font-size: 0.78rem;
+            background: rgba(15,23,42,0.8);
+            border-color: rgba(255,255,255,0.1);
+        }
+        .dr-weight-group {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            flex-shrink: 0;
+        }
+        .dr-w-label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .dr-weight-inp {
+            width: 50px !important;
+            padding: 5px 6px !important;
+            font-size: 0.78rem !important;
+            font-family: 'JetBrains Mono', monospace;
+            text-align: center;
+        }
+        .dr-remove {
+            background: none;
+            border: none;
+            color: #64748b;
+            cursor: pointer;
+            font-size: 0.8rem;
+            padding: 3px 5px;
+            border-radius: 4px;
+            transition: all 0.15s;
+            flex-shrink: 0;
+        }
+        .dr-remove:hover { color: #f43f5e; background: rgba(244,63,94,0.1); }
+        .btn-add-dopant {
+            width: 100%;
+            padding: 8px;
+            border: 1px dashed rgba(56,189,248,0.4);
+            border-radius: 8px;
+            background: rgba(56,189,248,0.05);
+            color: var(--accent-blue);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 6px;
+        }
+        .btn-add-dopant:hover {
+            background: rgba(56,189,248,0.12);
+            border-color: rgba(56,189,248,0.7);
+        }
+
+        /* ── Density Legend ──────────────────────────────────────────── */
+        .density-legend {
+            display: flex;
+            gap: 8px;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+        .dl-item { display: flex; align-items: center; gap: 4px; }
+        .dl-chip  { width: 10px; height: 10px; border-radius: 2px; }
+
+        /* ── View tabs ───────────────────────────────────────────────── */
+        .view-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+        .view-tab {
+            padding: 7px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.04);
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .view-tab:hover { border-color: rgba(255,255,255,0.28); color: var(--text-primary); }
+        .view-tab.active {
+            background: linear-gradient(135deg, rgba(2,132,199,0.3), rgba(147,51,234,0.3));
+            border-color: rgba(56,189,248,0.5);
+            color: var(--accent-blue);
+        }
+
+        /* ── Viz Area wrapper ────────────────────────────────────────── */
+        .viz-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* ── Strip scroll ────────────────────────────────────────────── */
+        .strip-scroll {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(168,85,247,0.4) rgba(255,255,255,0.05);
+        }
+        .strip-scroll::-webkit-scrollbar { height: 6px; }
+        .strip-scroll::-webkit-scrollbar-thumb { background: rgba(168,85,247,0.4); border-radius: 3px; }
+
+        /* ── Stage Card (strip/shared) ───────────────────────────────── */
+        .stage-card {
+            flex-shrink: 0;
+            width: 240px;
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px;
+            scroll-snap-align: start;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+        .stage-card:hover {
+            border-color: rgba(168,85,247,0.45);
+            transform: translateY(-2px);
+        }
+        .sc-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 4px;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .sc-stage-num {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+        .sc-cls-badge {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+        .sc-subtitle {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        .sc-mask-label {
+            font-size: 0.65rem;
+            color: #475569;
+            margin-bottom: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .sc-mask {
+            width: 100%;
+            height: 12px;
+            display: block;
+            margin-bottom: 8px;
+            image-rendering: pixelated;
+            border-radius: 3px;
+        }
+        .sc-matrix {
+            width: 100%;
+            display: block;
+            image-rendering: pixelated;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.06);
+            margin-bottom: 10px;
+        }
+        .sc-metrics {
+            display: flex;
+            gap: 8px;
+        }
+        .sc-metric {
+            flex: 1;
+            background: rgba(255,255,255,0.04);
+            border-radius: 6px;
+            padding: 6px;
+            text-align: center;
+        }
+        .scm-label {
+            font-size: 0.62rem;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            display: block;
+            margin-bottom: 2px;
+        }
+        .scm-val {
+            font-size: 0.82rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-primary);
+        }
+        .dopant-chip {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* ── Stack Layout ────────────────────────────────────────────── */
+        .stack-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .stack-row {
+            display: grid;
+            grid-template-columns: 180px 1fr;
+            gap: 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px;
+            transition: border-color 0.2s;
+        }
+        .stack-row:hover { border-color: rgba(168,85,247,0.35); }
+        .sr-info { display: flex; flex-direction: column; }
+        .sr-subtitle { font-size: 0.72rem; color: var(--text-muted); display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+        .sr-entropy-label { font-size: 0.7rem; color: #475569; margin-top: 10px; text-transform: uppercase; letter-spacing: 0.4px; }
+        .sr-entropy-val { font-size: 1.5rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
+        .sr-period { font-size: 0.72rem; color: var(--text-muted); }
+        .sr-mask-label { font-size: 0.65rem; color: #475569; margin-top: 10px; margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.4px; }
+        .sr-canvas { display: flex; align-items: stretch; }
+
+        /* ── Selector Layout ─────────────────────────────────────────── */
+        .selector-view {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+        }
+        .sel-header { margin-bottom: 12px; }
+        .sel-mask-label { font-size: 0.65rem; color: #475569; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
+        .sel-controls {
+            margin-top: 14px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            padding: 12px;
+        }
+        .sel-controls input[type="range"] {
+            width: 100%;
+            margin: 8px 0;
+        }
+        .sel-stage-labels {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 8px;
+        }
+        .ssl-btn {
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.04);
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .ssl-btn:hover { background: rgba(168,85,247,0.15); border-color: rgba(168,85,247,0.4); color: var(--accent-purple); }
+        .ssl-btn.active {
+            background: rgba(168,85,247,0.25);
+            border-color: var(--accent-purple);
+            color: var(--accent-purple);
+        }
+        .sel-stage-info { font-size: 0.78rem; color: var(--text-muted); }
+        .sel-metrics {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+        .sel-metric-item {
+            flex: 1;
+            min-width: 120px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 8px;
+            padding: 10px;
+        }
+        .smi-label { font-size: 0.68rem; color: #475569; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
+        .smi-val { font-size: 0.92rem; font-weight: 700; color: var(--text-primary); font-family: 'JetBrains Mono', monospace; }
+
+        /* ── Side-by-Side Layout ─────────────────────────────────────── */
+        .sbs-view {
+            display: grid;
+            grid-template-columns: 1fr 56px 1fr;
+            gap: 12px;
+            align-items: start;
+        }
+        .sbs-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 16px;
+        }
+        .sbs-panel-hdr {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 4px;
+        }
+        .sbs-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sbs-arrow-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .sbs-arrow {
+            font-size: 1.5rem;
+            color: var(--accent-purple);
+            text-shadow: 0 0 12px rgba(168,85,247,0.6);
+        }
+        .sbs-vslider-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .sbs-vslider {
+            writing-mode: vertical-lr;
+            direction: rtl;
+            width: 36px !important;
+            height: 180px;
+            accent-color: var(--accent-purple);
+        }
+        .sbs-stage-lbl { font-size: 0.8rem; font-weight: 700; color: var(--accent-purple); }
+        .sbs-stage-lbl-sm { font-size: 0.65rem; color: var(--text-muted); }
+        .sbs-metrics {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .sbs-metrics > div {
+            flex: 1;
+            background: rgba(255,255,255,0.04);
+            border-radius: 6px;
+            padding: 8px;
+            text-align: center;
+        }
+        .sbs-delta {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+            padding: 6px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 6px;
+        }
+
+        /* ── Entropy Chart Card ───────────────────────────────────────── */
+        .chart-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 16px 20px;
+        }
+        .chart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .chart-header h3 { font-size: 0.95rem; color: var(--accent-blue); }
+        .chart-legend { display: flex; gap: 12px; flex-wrap: wrap; }
+        .cl-item { display: flex; align-items: center; gap: 5px; font-size: 0.72rem; color: var(--text-muted); }
+        .cl-dot { width: 8px; height: 8px; border-radius: 50%; }
+        #entropy-chart {
+            width: 100%;
+            display: block;
+            background: transparent;
+            border: none;
+            border-radius: 0;
+        }
+
+        /* ── Loading Overlay ─────────────────────────────────────────── */
+        #loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(9,13,22,0.85);
+            backdrop-filter: blur(8px);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .loading-spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid rgba(168,85,247,0.2);
+            border-top-color: #a855f7;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text { color: var(--text-muted); font-size: 0.9rem; }
+
+        /* ── Responsive ──────────────────────────────────────────────── */
+        @media (max-width: 1024px) {
+            .doping-layout { grid-template-columns: 1fr; }
+            .panel { position: static; max-height: none; }
+            .sbs-view { grid-template-columns: 1fr; }
+            .sbs-divider { display: none; }
+        }
+        @media (max-width: 640px) {
+            .view-tabs { gap: 4px; }
+            .view-tab { padding: 6px 10px; font-size: 0.78rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">⚙️ Running multi-stage simulation…</div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <h1>🧬 Multi-Class Doping Experiment</h1>
+        <p>A base rule is progressively doped — each stage adds one more rule class to the lattice. Same initial row throughout.</p>
+    </header>
+
+    <!-- Page Nav -->
+    <nav class="page-nav" aria-label="Tool navigation">
+        <a href="index.html">⚗️ Binary Rule Mixer</a>
+        <a href="doping.html" class="active">🧬 Multi-Class Doping</a>
+    </nav>
+
+    <div class="doping-layout">
+
+        <!-- ── Control Panel ──────────────────────────────────────────── -->
+        <aside class="panel">
+
+            <h2>🧪 Base Rule</h2>
+            <div class="control-group">
+                <label for="sel-base-rule">Host / Base Rule A</label>
+                <select id="sel-base-rule"></select>
+            </div>
+
+            <h2 style="margin-top:18px;">💉 Dopant Sequence</h2>
+            <p style="font-size:0.75rem;color:var(--text-muted);margin-bottom:10px;">
+                Rules below are added one-by-one per stage. Stage K has D1…DK active simultaneously. Weight <em>w</em> controls column allocation share.
+            </p>
+            <div id="dopant-list"></div>
+            <button class="btn-add-dopant" id="btn-add-dopant">＋ Add Dopant Rule</button>
+
+            <h2 style="margin-top:20px;">⚖️ Column Doping</h2>
+
+            <div class="control-group">
+                <label for="slider-density">Doping per Dopant (density <em>d</em>)</label>
+                <div class="slider-container">
+                    <input type="range" id="slider-density" min="0.05" max="0.45" step="0.05" value="0.20">
+                    <span id="txt-density-val" class="value-badge">20%</span>
+                </div>
+                <p style="font-size:0.72rem;color:var(--text-muted);margin-top:5px;">
+                    Each dopant adds <strong style="color:var(--accent-blue)"><span id="txt-density-pct">20%</span></strong> more doped columns.
+                    Stage K has <strong>K × d</strong> total doped columns.
+                </p>
+                <div class="density-legend" style="margin-top:4px;">
+                    <div class="dl-item"><div class="dl-chip" style="background:#38bdf8"></div> Base rule columns</div>
+                    <div class="dl-item"><div class="dl-chip" style="background:linear-gradient(90deg,#f43f5e,#a855f7)"></div> Doped columns</div>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label for="sel-mask-mode">Column Assignment Mode</label>
+                <select id="sel-mask-mode">
+                    <option value="random"  selected>Random (probabilistic per column)</option>
+                    <option value="striped">Striped (periodic repeating blocks)</option>
+                    <option value="block">Block Split (base left, dopants right)</option>
+                </select>
+            </div>
+
+            <h2 style="margin-top:20px;">🧬 Initial Configuration</h2>
+
+            <div class="control-group">
+                <label for="sel-init-mode">Initial Row Pattern</label>
+                <select id="sel-init-mode">
+                    <option value="random" selected>Random Binary (shared seed)</option>
+                    <option value="single">Single Active Bit (center)</option>
+                    <option value="periodic">Periodic (11001100…)</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="slider-init-density">Initial Active Density</label>
+                <div class="slider-container">
+                    <input type="range" id="slider-init-density" min="0.05" max="0.95" step="0.05" value="0.50">
+                    <span id="txt-init-density-val" class="value-badge">50%</span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label for="input-seed">Random Seed</label>
+                <div style="display:flex;gap:6px;">
+                    <input type="number" id="input-seed" value="42" style="flex:1;">
+                    <button id="btn-randomize-seed" class="btn btn-secondary" style="width:auto;padding:8px 10px;margin:0;font-size:0.75rem;">🎲</button>
+                </div>
+            </div>
+
+            <h2 style="margin-top:20px;">📐 Grid Scale</h2>
+            <div class="control-group">
+                <label for="sel-grid-scale">Spacetime Matrix Scale</label>
+                <select id="sel-grid-scale">
+                    <option value="240x180" selected>240 × 180 (Fast Preview)</option>
+                    <option value="1000x1000">1,000 × 1,000 (High Detail)</option>
+                </select>
+            </div>
+
+            <button id="btn-run" class="btn btn-primary">▶ Run All Stages</button>
+            <button id="btn-export" class="btn btn-secondary" style="margin-top:8px;">📷 Export All Stages PNG</button>
+        </aside>
+
+        <!-- ── Main Visualization ──────────────────────────────────────── -->
+        <main class="viz-wrapper">
+
+            <!-- View Mode Tabs -->
+            <div class="view-tabs" role="tablist" aria-label="Display mode">
+                <button class="view-tab active" data-mode="strip"     role="tab">📜 Strip</button>
+                <button class="view-tab"        data-mode="stack"     role="tab">📚 Stack</button>
+                <button class="view-tab"        data-mode="selector"  role="tab">🔍 Selector</button>
+                <button class="view-tab"        data-mode="sidebyside" role="tab">⚖️ Side-by-Side</button>
+            </div>
+
+            <!-- Stage Visualization (populated by JS) -->
+            <div id="viz-area"></div>
+
+            <!-- Entropy Progression Chart -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>📊 Entropy Progression Across Doping Stages</h3>
+                    <div class="chart-legend">
+                        <div class="cl-item"><div class="cl-dot" style="background:#64748b"></div>Class I (Fixed)</div>
+                        <div class="cl-item"><div class="cl-dot" style="background:#38bdf8"></div>Class II (Periodic)</div>
+                        <div class="cl-item"><div class="cl-dot" style="background:#f43f5e"></div>Class III (Chaotic)</div>
+                        <div class="cl-item"><div class="cl-dot" style="background:#a855f7"></div>Class IV (Complex)</div>
+                    </div>
+                </div>
+                <canvas id="entropy-chart"></canvas>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Scripts: same order as index.html -->
+    <script src="js/wolfram88.js"></script>
+    <script src="js/gl_engine.js"></script>
+    <script src="js/doping_app.js"></script>
+</body>
+</html>
