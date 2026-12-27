@@ -1,0 +1,59 @@
+experiment_name: "ECA_Multiclass_Sequential_Cascade_InfiniteLattice"
+seed_root: 20261227
+
+paths:
+  # Read-only references from the untouched binary study (Approach 2)
+  mode2_robust_csv: "../results/mode2/robust_rules_mode2.csv"
+  async_robust_csv: "../results/mode2/async_mix/async_robust_rules.csv"
+  mode2_single_col_parquet: "../results/mode2/mode2_single_col_summary.parquet"
+  mode2_uniform_parquet: "../results/mode2/mode2_uniform_summary.parquet"
+
+lattice:
+  # Exact infinite-lattice light-cone guarantee for EVERY stage & layout:
+  #   margin = (N - W_obs) // 2 >= T_total  (NO causal path from boundary reaches W_obs!)
+  # All values of N are multiples of 8 (exact d=8 nested midpoint alignment).
+  obs_window: 256            # Centered interior portion NEVER touching lattice boundary
+  t_burn: 250                # Stage 1 (M1 = A+B) duration
+  t_eval: 250                # Evaluation duration after adding next rule
+  metric_time_window: 50     # Final W_t steps averaged for steady-state metrics
+  init_density: 0.5
+  block_size: 4
+  size_stage2: 1280          # T_total = 500 -> required N >= 256 + 2*500 = 1256; margin = 512 >= 500
+  size_stage3: 1792          # T_total = 750 -> required N >= 256 + 2*750 = 1756; margin = 768 >= 750
+  size_stage4: 2048          # Interior margin = 896 for H_burn=250 + H_eval=250 async CRN
+
+thresholds:
+  speed_tol: 0.05            # Contained iff v <= 0.05 OR w(T_eval) <= k + 12
+  width_margin: 12
+  pass_threshold: 0.90
+  delta_h_tol: 0.05
+  delta_rho_tol: 0.05
+  emergence_zlib_margin: 0.05
+  quench_zlib_margin: 0.05
+  order_diff_tol: 0.05
+
+stage2_ternary:
+  num_seeds: 6
+  d1_period: 8               # B at 0, 8, 16, ... (12.5% B, 87.5% A)
+  c_offset_d8_nested: 4      # C at 4, 12, 20, ... (12.5% B, 12.5% C, 75% A)
+  # Centered site offsets (computed from center = N // 2 = 640 on N=1280):
+  #   b_col = 639, c_col_m1_adj = 640, c_col_d8_local = 644 (exact midpoint of B=640,648)
+
+stage3_quaternary:
+  num_seeds: 8
+  d_offset_d8_nested: 2      # D at 2, 10, 18, ... (12.5% B, 12.5% C, 12.5% D, 62.5% A)
+  # Centered site offsets (computed from center = N // 2 = 896 on N=1792):
+  #   b_col = 895, c_col = 896, d_col = 897
+  cohort_robust_sample: 150
+  cohort_top_emergent: 50
+  cohort_top_quenched: 50
+  cohort_top_order_sensitive: 50
+
+stage4_async:
+  alphas: [0.2, 0.5, 0.8]
+  h_burn: 250
+  h_eval: 250
+  num_seeds: 10
+  metric_time_window: 40
+  cohort_ternary_size: 240
+  cohort_quaternary_size: 80

@@ -1,0 +1,27 @@
+{
+  "experiment_name": "ECA_Coupled_Noise_Async_M1_Containment_N1024",
+  "timestamp_utc": "2026-12-22T14:41:18Z",
+  "python_version": "3.14.6",
+  "numpy_version": "2.5.3",
+  "pandas_version": "3.0.3",
+  "total_runtime_seconds": 249.18,
+  "robust_base_count": 39,
+  "directed_pair_count": 3393,
+  "summary_rows": 10179,
+  "config": {
+    "seed_root": 20261222,
+    "lattice_size": 1024,
+    "obs_window": 256,
+    "eff_sweeps": 250,
+    "alphas": [
+      0.2,
+      0.5,
+      0.8
+    ],
+    "num_seeds": 12,
+    "init_density": 0.5,
+    "speed_tol": 0.05,
+    "width_margin": 12,
+    "pass_threshold": 0.9
+  }
+}

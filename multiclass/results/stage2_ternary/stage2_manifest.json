@@ -1,0 +1,73 @@
+{
+  "experiment": "Stage2_Ternary_Sequential_Cascade_InfiniteLattice",
+  "runtime_seconds": 1144.37,
+  "n_robust_rules": 39,
+  "n_ab_pairs": 1482,
+  "layouts": [
+    "m1_adj",
+    "d8_local",
+    "d8_nested"
+  ],
+  "total_rows": 164502,
+  "num_seeds": 6,
+  "lattice_size": 1280,
+  "obs_window": 256,
+  "obs_slice": [
+    512,
+    768
+  ],
+  "boundary_margin_each_side": 512,
+  "t_burn": 250,
+  "t_eval": 250,
+  "t_total": 500,
+  "infinite_lattice_exact": true,
+  "summary_by_layout": {
+    "d8_local": {
+      "rows": 54834,
+      "regime_counts": {
+        "contained": 32450,
+        "null_injection": 18451,
+        "healed": 3533,
+        "order_induced": 333,
+        "invaded": 60,
+        "emergent_complex": 7
+      },
+      "mean_m1_zlib": 0.05976882288370699,
+      "mean_m2_zlib": 0.059917377236099106,
+      "mean_delta_zlib": 0.00014855435239211924,
+      "mean_contained_cond": 0.9996298637642123,
+      "wrapped_trials": 0
+    },
+    "d8_nested": {
+      "rows": 54834,
+      "regime_counts": {
+        "robust_unchanged": 25531,
+        "intermediate_shift": 16064,
+        "null_injection": 10311,
+        "emergent_complex": 1578,
+        "order_induced": 1350
+      },
+      "mean_m1_zlib": 0.05976882288370699,
+      "mean_m2_zlib": 0.06063273532217783,
+      "mean_delta_zlib": 0.0008639124384708424,
+      "mean_contained_cond": 0.8588669526611713,
+      "wrapped_trials": 0
+    },
+    "m1_adj": {
+      "rows": 54834,
+      "regime_counts": {
+        "contained": 33993,
+        "null_injection": 17424,
+        "healed": 3283,
+        "invaded": 118,
+        "order_induced": 14,
+        "emergent_complex": 2
+      },
+      "mean_m1_zlib": 0.051419885487229075,
+      "mean_m2_zlib": 0.05223488338969934,
+      "mean_delta_zlib": 0.000814997902470266,
+      "mean_contained_cond": 0.9991459502806735,
+      "wrapped_trials": 0
+    }
+  }
+}

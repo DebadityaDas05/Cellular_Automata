@@ -1,0 +1,39 @@
+experiment_name: "ECA_Mode1_Robustness_Sync_to_Async"
+seed_root: 20261222
+
+sync:
+  injection_mode: "mode1_oneshot"   # foreign rule applied ONLY at t=0 -> t=1 in central k cells
+  k_sweep: [1, 3, 5, 9, 15]         # odd values for exact centering
+  steps: 250                        # T
+  lattice_size: 1024                # N >= max(k_sweep) + 4 * T = 1015 (zero wrap-around in full cone)
+  obs_window: 256                   # centered W_obs for macroscopic metrics (also satisfies N >= W_obs + 2*T)
+  metric_time_window: 50            # last W_t steps used for steady-state entropy/density/activity/zlib
+  num_seeds: 20                     # S independent random initial rows per (base, foreign, k)
+  init_density: 0.5
+  block_size: 4                     # L for spatial block entropy h_L = H_L / L and entropy rate Δh = H_L - H_{L-1}
+
+robustness_gate:
+  # Primary criterion: defect stays spatially contained (no ballistic invasion across base rule).
+  # Evaluated across CONDITIONAL (non-trivial) trials where Row 1 actually differed (initial_flips > 0).
+  # All three metrics (exact heal, contained, macro-preserve) are logged transparently in robust_rules.csv.
+  gate_metric: "contained_rate_cond"
+  gate_k_values: [1, 3, 5]          # base rule must hold up across small localized defects k in {1, 3, 5}
+  pass_threshold: 0.90              # fraction of non-trivial (foreign, seed) trials passing containment
+  heal_threshold: 0.90              # separate audit tag: strict self-healing to w(T) = 0
+  macro_threshold: 0.90             # separate audit tag: |Δh4| <= tol and |Δrho| <= tol
+  speed_tol: 0.05                   # max invasion speed v = (w_final - k) / (2*(T-1)) allowed for "contained"
+  width_margin: 12                  # OR final width w(T) <= k + width_margin allowed for "contained"
+  delta_h_tol: 0.05
+  delta_rho_tol: 0.05
+  min_nontrivial_trials: 10         # require at least this many real Row-1 perturbations to evaluate gate
+
+async:
+  lattice_size: 1024                # Standardized constant N=1024 across ALL experiments (sync & async)
+  max_sweeps: 2000                  # base sweep budget (1 sweep = N cell update attempts)
+  num_seeds: 30
+  init_density: 0.5
+  alphas: [0.2, 0.5, 0.8]           # alpha-asynchronous (random independent update per cell)
+  include_fully_async: true         # random sequential (1 random cell per micro-step)
+  metric_time_window: 50            # last sweeps averaged for non-converged active-phase observables
+  block_size: 4
+  stat_window: 50                   # rolling stability window for optional stationarity check

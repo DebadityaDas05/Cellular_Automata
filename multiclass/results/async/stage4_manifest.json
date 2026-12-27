@@ -1,0 +1,143 @@
+{
+  "experiment": "Stage4_Async_CRN_Cascades_InfiniteLattice",
+  "runtime_seconds": 489.3,
+  "n_ternary_cohort": 240,
+  "n_quaternary_cohort": 80,
+  "lattice_size": 2048,
+  "obs_window": 256,
+  "obs_slice": [
+    896,
+    1152
+  ],
+  "boundary_margin_each_side": 896,
+  "alphas": [
+    0.2,
+    0.5,
+    0.8
+  ],
+  "h_burn": 250.0,
+  "h_eval": 250.0,
+  "num_seeds": 10,
+  "summary": {
+    "quaternary__d8_nested_d__a0.2": {
+      "rows": 80,
+      "ctrl_conv_frac": 0.05,
+      "test_conv_frac": 0.0375,
+      "delta_conv_frac": -0.0125,
+      "non_inj_frozen": 0.052500000000000005,
+      "a_only_frozen": 0.25875,
+      "contained_cond": 0.2227848101265823,
+      "wrapped_trials": 0
+    },
+    "quaternary__d8_nested_d__a0.5": {
+      "rows": 80,
+      "ctrl_conv_frac": 0.05,
+      "test_conv_frac": 0.0375,
+      "delta_conv_frac": -0.0125,
+      "non_inj_frozen": 0.05125,
+      "a_only_frozen": 0.255,
+      "contained_cond": 0.21898734177215187,
+      "wrapped_trials": 0
+    },
+    "quaternary__d8_nested_d__a0.8": {
+      "rows": 80,
+      "ctrl_conv_frac": 0.05,
+      "test_conv_frac": 0.0375,
+      "delta_conv_frac": -0.0125,
+      "non_inj_frozen": 0.05625,
+      "a_only_frozen": 0.26,
+      "contained_cond": 0.21518987341772153,
+      "wrapped_trials": 0
+    },
+    "quaternary__m1_adj_d__a0.2": {
+      "rows": 80,
+      "ctrl_conv_frac": 0.05500000000000001,
+      "test_conv_frac": 0.045,
+      "delta_conv_frac": -0.01,
+      "non_inj_frozen": 0.052500000000000005,
+      "a_only_frozen": 0.0625,
+      "contained_cond": 0.982051282051282,
+      "wrapped_trials": 0
+    },
+    "quaternary__m1_adj_d__a0.5": {
+      "rows": 80,
+      "ctrl_conv_frac": 0.05500000000000001,
+      "test_conv_frac": 0.04375,
+      "delta_conv_frac": -0.01125,
+      "non_inj_frozen": 0.05500000000000001,
+      "a_only_frozen": 0.0625,
+      "contained_cond": 0.969479606188467,
+      "wrapped_trials": 0
+    },
+    "quaternary__m1_adj_d__a0.8": {
+      "rows": 80,
+      "ctrl_conv_frac": 0.058750000000000004,
+      "test_conv_frac": 0.042499999999999996,
+      "delta_conv_frac": -0.016249999999999997,
+      "non_inj_frozen": 0.058750000000000004,
+      "a_only_frozen": 0.0625,
+      "contained_cond": 0.9824999999999999,
+      "wrapped_trials": 0
+    },
+    "ternary__d8_nested__a0.2": {
+      "rows": 240,
+      "ctrl_conv_frac": 0.27375,
+      "test_conv_frac": 0.18583333333333335,
+      "delta_conv_frac": -0.08791666666666666,
+      "non_inj_frozen": 0.29041666666666666,
+      "a_only_frozen": 0.40708333333333335,
+      "contained_cond": 0.4541125541125541,
+      "wrapped_trials": 0
+    },
+    "ternary__d8_nested__a0.5": {
+      "rows": 240,
+      "ctrl_conv_frac": 0.275,
+      "test_conv_frac": 0.18333333333333332,
+      "delta_conv_frac": -0.09166666666666666,
+      "non_inj_frozen": 0.28875,
+      "a_only_frozen": 0.4066666666666666,
+      "contained_cond": 0.4606060606060606,
+      "wrapped_trials": 0
+    },
+    "ternary__d8_nested__a0.8": {
+      "rows": 240,
+      "ctrl_conv_frac": 0.22583333333333336,
+      "test_conv_frac": 0.17041666666666666,
+      "delta_conv_frac": -0.05541666666666666,
+      "non_inj_frozen": 0.27208333333333334,
+      "a_only_frozen": 0.3908333333333333,
+      "contained_cond": 0.47004219409282705,
+      "wrapped_trials": 0
+    },
+    "ternary__m1_adj__a0.2": {
+      "rows": 240,
+      "ctrl_conv_frac": 0.27416666666666667,
+      "test_conv_frac": 0.20916666666666667,
+      "delta_conv_frac": -0.065,
+      "non_inj_frozen": 0.2733333333333333,
+      "a_only_frozen": 0.3341666666666666,
+      "contained_cond": 0.909208428640743,
+      "wrapped_trials": 0
+    },
+    "ternary__m1_adj__a0.5": {
+      "rows": 240,
+      "ctrl_conv_frac": 0.28041666666666665,
+      "test_conv_frac": 0.2141666666666667,
+      "delta_conv_frac": -0.06624999999999999,
+      "non_inj_frozen": 0.2725,
+      "a_only_frozen": 0.32833333333333337,
+      "contained_cond": 0.8730955846676369,
+      "wrapped_trials": 0
+    },
+    "ternary__m1_adj__a0.8": {
+      "rows": 240,
+      "ctrl_conv_frac": 0.2679166666666667,
+      "test_conv_frac": 0.20500000000000002,
+      "delta_conv_frac": -0.06291666666666668,
+      "non_inj_frozen": 0.26208333333333333,
+      "a_only_frozen": 0.3204166666666667,
+      "contained_cond": 0.9084033613445378,
+      "wrapped_trials": 0
+    }
+  }
+}
