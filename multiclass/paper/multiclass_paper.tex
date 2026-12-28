@@ -1,0 +1,1257 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+  11pt,
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{float}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\date{}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Synergistic Collapse{,} Path-Order Hysteresis{,} and Non-Monotonic Complexity Under Sequential Multi-Class Mixing of Robust Elementary Cellular Automata},
+  pdfauthor={Debaditya Das},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Synergistic Collapse, Path-Order Hysteresis, and Non-Monotonic
+Complexity Under Sequential Multi-Class Mixing of Robust Elementary
+Cellular Automata}
+\author{Debaditya Das}
+\date{}
+
+\begin{document}
+\maketitle
+
+\subsection{Abstract}\label{abstract}
+
+Binary spatial mixing of Elementary Cellular Automata (ECAs) can both
+preserve ordered regimes and generate unexpected complexity through
+boundary frustration. Here we extend that framework to
+\textbf{sequential multi-class cascades}---injecting a third rule \(C\)
+into the evolved pattern produced by \((A + B)\), and a fourth rule
+\(D\) into \(((A + B) + C)\)---without collapsing heterogeneous rule
+maps into single 8-bit transition tables. Drawing from the canonical
+pool of 39 synchronously robust minimal representative ECAs identified
+in the prior binary study (8 Class I, 31 Class II; nested across 25
+sync-and-async convergent, 11 active Class II, and 3 async-fragile Class
+II rules), we evaluate all \(39 \times 38 \times 37 = 54{,}834\) ordered
+ternary cascades across three spatial geometries (164,502
+configurations, 987,012 evolutions), a gated cohort of 300 ternary
+mixtures extended across all 36 remaining fourth rules (21,600
+quaternary configurations), and equalized-horizon
+\(\alpha\)-asynchronous coupled-noise (CRN) cascades across
+\(\alpha \in \{0.2, 0.5, 0.8\}\) (1,920 summary configurations, 19,200
+paired runs). Every stage enforces exact infinite-lattice causal
+isolation by sizing periodic rings (\(N = 1280\), \(1792\), and \(2048\)
+for Stages 2, 3, and 4 respectively) so that a centered interior
+observation window of width \(W_{\text{obs}} = 256\) remains strictly
+decoupled from both lattice boundaries throughout the entire evolution.
+
+We report four primary phenomena. First, \textbf{synergistic robustness
+collapse} occurs even under localized adjacent stacking: while every
+rule in the pool contained \(B\) alone and \(C\) alone in binary
+testing, placing \(B\) and \(C\) side by side (\texttt{m1\_adj}) induces
+118 containment failures---all on borderline base Rule 73, led by
+\((73, 13, 1)\) (containment \(0.333\)) and \((73, 5, 1)\) (\(0.500\)).
+Second, \textbf{nested periodic layering (\texttt{d8\_nested})}
+generates strong bidirectional complexity shifts (1,578 emergent and
+1,350 quenched cascades; peak normalized compression
+\(C_{\text{zlib}} = 0.905\)), exemplified by \(73 \to +32 \to +33\)
+(\(0.378 \to 0.895\), \(+0.516\)) and \(73 \to +33 \to +160\)
+(\(0.556 \to 0.089\), \(-0.468\)), with Rule 50 recurring as a
+complexity igniter on \(28 + B\) mixtures. Third, \textbf{path-order
+hysteresis} emerges despite shift-equivalent final rule maps: in
+\texttt{d8\_nested}, 7.17\% of non-trivial pairs differ by
+\(|\Delta C_{\text{zlib}}| > 0.05\) (maximum \(0.257\)) and 14.55\%
+differ in containment by more than \(0.20\) solely due to which foreign
+rule evolved during the burn-in epoch (\(t = 0\) to \(250\)), including
+an exact information-erasure mechanism for \(128 + 204 + B\). Fourth,
+\textbf{complexity oscillates non-monotonically} upon adding a fourth
+rule \(D\): 83.5\% of previously emergent ternary mixtures quench (e.g.,
+\(73 \to +32 \to +33\): \(0.891 \to 0.106\)), while 27.4\% of previously
+quenched mixtures rebound to emergent (e.g.,
+\(73 \to +33 \to +19 \to +160\): \(0.155 \to 0.922\), \(+0.767\)). Under
+CRN asynchronous updating, the binary non-monotonic fragility minimum at
+\(\alpha = 0.5\) persists across both ternary (\texttt{m1\_adj}:
+\(0.909 \to 0.873 \to 0.908\)) and quaternary (\texttt{m1\_adj\_d}:
+\(0.982 \to 0.969 \to 0.982\)) stacks, while bulk periodic mixing drives
+global convergence down to \(3.8\%\) at four rules.
+
+\textbf{Keywords:} elementary cellular automata, multi-class mixing,
+sequential cascade, rule-map layering, infinite-lattice light cone,
+path-order hysteresis, synergistic collapse, asynchronous updating
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{1. Introduction}\label{introduction}
+
+Spatially heterogeneous Elementary Cellular Automata (ECAs) assign
+distinct local Boolean transition functions to different lattice sites,
+introducing stationary interfaces between incompatible rules. Prior
+exhaustive binary studies across the 88 Wolfram minimal representative
+ECAs showed that pairing just two rules produces asymmetric robustness
+collapse, sparse-density peaks in emergent aperiodicity, quenching of
+chaotic/complex dynamics by ordered inclusions, and non-monotonic
+fragility under asynchronous updating.
+
+When extending binary mixing to three or more rules, two fundamentally
+distinct experimental protocols exist:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Simultaneous mixing}, in which rules \(A, B, C, \dots\) are
+  assigned together at \(t = 0\) and evolve against random initial
+  conditions.
+\item
+  \textbf{Sequential (cascaded) mixing}, in which a binary mixture
+  \(M_1 = (A + B)\) evolves first into its dynamical pattern, a third
+  rule \(C\) is then injected into that evolved mixture without
+  overwriting \(B\) to form \(M_2 = (A + B) + C\), and a fourth rule
+  \(D\) is subsequently injected to form \(M_3 = ((A + B) + C) + D\).
+\end{enumerate}
+
+Because spatial mixing does \textbf{not} collapse distinct 8-bit ECA
+rules into a single uniform rule, propagating a mixed system requires
+retaining its exact spatial \textbf{rule map}
+\(R = (r_0, r_1, \dots, r_{N-1})\) rather than attempting to approximate
+the mixture with a single Wolfram code. Every cell continues executing
+its own assigned rule; emergent behavior arises strictly from boundary
+coupling across neighboring columns.
+
+Restricting the rule pool to the 39 synchronously robust ECAs surviving
+the prior binary Mode 2 study (all belonging to ordered Classes I and
+II; zero Class III or IV rules survived) isolates a particularly sharp
+research question: \emph{can sequentially layering individually robust,
+ordered rules destabilize one another, ignite aperiodic complexity,
+exhibit history dependence, or fail under asynchronous noise?}
+Specifically, this paper addresses five questions:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Does stacking two individually contained foreign columns side by side
+  trigger \textbf{synergistic robustness collapse} inside a previously
+  robust base rule?
+\item
+  How do macroscopic complexity (\(C_{\text{zlib}}\)) and containment
+  stratify across Wolfram class combinations (\texttt{I+I+I},
+  \texttt{I+I+II}, \texttt{I+II+II}, \texttt{II+II+II}) and prior binary
+  robustness tiers?
+\item
+  Does the \textbf{order of sequential injection} (\(A \to B \to C\)
+  versus \(A \to C \to B\)) alter outcomes---both through spatial
+  chirality and through dynamical \textbf{path-order hysteresis}?
+\item
+  When a fourth rule \(D\) is injected into surviving, emergent,
+  quenched, or order-sensitive ternary mixtures, does complexity
+  accumulate monotonically or reverse?
+\item
+  How do asynchronous coupled-noise containment and freezing separation
+  evolve from three rules to four rules across synchrony rates
+  \(\alpha \in \{0.2, 0.5, 0.8\}\)?
+\end{enumerate}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{2. Rule Pool and Exact Infinite-Lattice
+Methodology}\label{rule-pool-and-exact-infinite-lattice-methodology}
+
+\subsubsection{2.1 Nested Robustness Tiers from the Binary
+Study}\label{nested-robustness-tiers-from-the-binary-study}
+
+All multi-class cascades draw strictly from the 39 minimal
+representative ECAs passing the persistent single-column Mode 2
+containment gate (\(R_{\text{cont}} \ge 0.90\)) in the preceding binary
+experiment. No binary experiments were re-run; prior Mode 2 tables are
+accessed read-only solely for tier tagging and binary-parent reference
+checks. Every rule carries one of three mutually exclusive tier labels
+derived from the prior binary asynchronous study (Table 1).
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1875}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1875}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1875}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1875}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Tier code
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Tier label
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Rules
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Wolfram Class I
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Wolfram Class II
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{C} & \texttt{convergent\_25} (sync \& async contained,
+base-frozen) & 25 & 0, 8, 32, 40, 128, 136, 160, 168 (8) & 4, 12, 13,
+36, 44, 72, 76, 77, 78, 104, 132, 140, 164, 172, 200, 204, 232 (17) \\
+\texttt{A} & \texttt{active\_11} (sync \& async contained, active base)
+& 11 & --- (0) & 1, 5, 19, 28, 29, 50, 51, 73, 94, 108, 156 (11) \\
+\texttt{B} & \texttt{async\_broken\_3} (sync robust, broke under async)
+& 3 & --- (0) & 23, 33, 178 (3) \\
+\end{longtable}
+
+Notably, Rule 73 (the most borderline Mode 2 survivor at binary
+\(R_{\text{cont}} = 0.9336\)) and Rule 29 (half of Mode 2's strongest
+emergent Class II+II pair, \(29 + 164\)) sit in \texttt{active\_11},
+while Rules 23, 33, and 178 form \texttt{async\_broken\_3}. Because zero
+Class III or Class IV rules survived binary Mode 1 or Mode 2 robustness,
+this study tests strictly multi-rule interactions among ordered Class I
+and Class II ECAs.
+
+\subsubsection{2.2 Rule-Map Representation and Branch-and-Inject
+Evolution}\label{rule-map-representation-and-branch-and-inject-evolution}
+
+On a periodic one-dimensional ring of length \(N\), a configuration
+\(x(t) \in \{0, 1\}^N\) evolves synchronously via a column-indexed rule
+map \(R \in \{0, \dots, 255\}^N\):
+
+\[x_i(t+1) = f_{R_i}\!\bigl(x_{i-1}(t),\, x_i(t),\, x_{i+1}(t)\bigr),\]
+
+where \(f_r(l, c, s)\) indexes the 8-bit Wolfram lookup table of rule
+\(r\) at position \(4l + 2c + s\). Introducing a new foreign rule
+produces a new rule map by assigning that rule strictly to unoccupied
+(base-rule \(A\)) columns while raising an assertion error if any
+protected prior foreign column (\(B\), or \(B\) and \(C\)) would be
+overwritten.
+
+At each sequential stage, the prior mixture evolves first for a burn-in
+duration \(T_{\text{burn}}\) so that the incoming rule enters the
+settled dynamical pattern rather than random initial noise. The state is
+then cloned into two identical copies:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Control copy:} continues evolving under the prior rule map
+  (\(R_1\) in Stage 2; \(R_2\) in Stage 3) for evaluation horizon
+  \(T_{\text{eval}} = 250\).
+\item
+  \textbf{Test copy:} switches to the augmented rule map
+  (\(R_2 = R_1 + C\) in Stage 2; \(R_3 = R_2 + D\) in Stage 3) over the
+  identical evaluation horizon \(T_{\text{eval}} = 250\).
+\end{enumerate}
+
+Because every \((A, B, C)\) triple is seeded solely by the base rule
+\(A\) (\texttt{SeedSequence({[}20261227,\ 200,\ A{]})}, initial density
+\(\rho_0 = 0.5\)), paired ordering comparisons between \(A \to B \to C\)
+and \(A \to C \to B\) start from bit-for-bit identical initial rows.
+
+\subsubsection{2.3 Exact Infinite-Lattice Interior Observation
+Guarantee}\label{exact-infinite-lattice-interior-observation-guarantee}
+
+Because ECA neighborhoods have radius \(r = 1\), causal information
+travels at most one site per synchronous step. Over a full multi-stage
+history of total duration \(T_{\text{total}}\), a centered interior
+observation window of width \(W_{\text{obs}}\) is mathematically
+identical to an infinite lattice \(\mathbb{Z}\) (zero causal contact
+with boundaries \(0\) or \(N - 1\)) if and only if both margins satisfy
+
+\[\frac{N - W_{\text{obs}}}{2} \ge T_{\text{total}} \iff N \ge W_{\text{obs}} + 2 T_{\text{total}}.\]
+
+Every stage enforces this inequality automatically via an explicit
+runtime assertion (\texttt{interior\_obs\_slice()}) and uses a constant
+interior observation width \(W_{\text{obs}} = 256\) across \textbf{all}
+layouts (including periodic nested layering), ensuring both zero
+boundary contact and exact byte-for-byte comparability of Deflate
+compression ratios \(C_{\text{zlib}}\) across every stage and layout
+(Table 2).
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1364}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1818}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1818}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1818}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1364}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1818}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Stage
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Horizon \(T_{\text{total}}\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Minimum \(N\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Chosen \(N\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Observed window \texttt{{[}start:stop{]}}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Margin each side
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Stage 2 (Ternary \texttt{M1\ →\ M2}) & 500 (\(250 + 250\)) &
+\(\ge 1256\) & \textbf{1280} & \texttt{{[}512\ :\ 768{]}}
+(\(W_{\text{obs}} = 256\)) & \textbf{512} (\(\ge 500\)) \\
+Stage 3 (Quaternary \texttt{M2\ →\ M3}) & 750 (\(250 + 250 + 250\)) &
+\(\ge 1756\) & \textbf{1792} & \texttt{{[}768\ :\ 1024{]}}
+(\(W_{\text{obs}} = 256\)) & \textbf{768} (\(\ge 750\)) \\
+Stage 4 (Async CRN \texttt{M2} \& \texttt{M3}) & 500 eff. sweeps &
+\(\ge 1256\) & \textbf{2048} & \texttt{{[}896\ :\ 1152{]}}
+(\(W_{\text{obs}} = 256\)) & \textbf{896} (\(\ge 500\)) \\
+\end{longtable}
+
+All chosen values of \(N\) are exact multiples of \(8\), preserving
+seam-free alignment for all periodic \(d = 8\) nested midpoint layouts.
+An automated verification test (\texttt{tests/verify\_cascade.py})
+embeds the identical backward light cone of \texttt{{[}512\ :\ 768{]}}
+inside both \(N = 1280\) and \(N = 4096\) with unrelated random states
+outside the cone and confirms \textbf{bit-for-bit equality} after all
+\(500\) steps. For \(\alpha\)-asynchronous runs, \(N = 2048\) guarantees
+interior isolation in expected-time (effective-sweep) units,
+supplemented by explicit periodic wrap checks across all runs (0 wraps
+observed).
+
+\subsubsection{2.4 Spatial Layouts and Experimental
+Stages}\label{spatial-layouts-and-experimental-stages}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Stage 2 --- Exhaustive Ternary Cascades
+  (\(39 \times 38 \times 37 = 54{,}834\) ordered triples, \(S = 6\)
+  seeds, \(N = 1280\)):}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{m1\_adj} (localized stacking): \(R_1\) places \(B\) at
+    column \(639\); \(R_2\) inserts \(C\) at adjacent column \(640\)
+    (\(B\) untouched).
+  \item
+    \texttt{d8\_local} (single intruder in periodic mix): \(R_1\) places
+    \(B\) at \(0, 8, 16, \dots\) (\(12.5\%\) \(B\), \(87.5\%\) \(A\));
+    \(R_2\) inserts one persistent column of \(C\) at midpoint column
+    \(644\).
+  \item
+    \texttt{d8\_nested} (binary-tree midpoint layering): \(R_1\) places
+    \(B\) at \(0, 8, 16, \dots\); \(R_2\) inserts periodic \(C\) at
+    \(4, 12, 20, \dots\) (\(12.5\%\) \(B\), \(12.5\%\) \(C\), \(75.0\%\)
+    \(A\)).
+  \end{itemize}
+\item
+  \textbf{Stage 3 --- Gated Quaternary Cascades (\(300\) \(M_2\) triples
+  \(\times\) \(36\) remaining \(D\) rules, \(S = 8\) seeds,
+  \(N = 1792\)):} A deterministic cohort is selected from Stage 2:
+  \texttt{robust\_survivor} (150 triples stratified across class and
+  tier combinations passing containment in both \texttt{m1\_adj} and
+  \texttt{d8\_nested}), \texttt{top\_emergent} (50 largest
+  \(\Delta C_{\text{zlib}} > 0\) in \texttt{d8\_nested}),
+  \texttt{top\_quenched} (50 most negative
+  \(\Delta C_{\text{zlib}} < 0\) in \texttt{d8\_nested}), and
+  \texttt{top\_order\_sensitive} (50 largest ordering gap between
+  \((A, B, C)\) and \((A, C, B)\) on \texttt{m1\_adj}). Each is evolved
+  through \(t = 0 \to 250\) (\(R_1\)) and \(t = 250 \to 500\) (\(R_2\)),
+  then branched over \(t = 500 \to 750\) across:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{m1\_adj\_d}: \(B@895, C@896, D@897\).
+  \item
+    \texttt{d8\_nested\_d}: \(B@0::8, C@4::8, D@2::8\) (\(12.5\%\)
+    \(B\), \(12.5\%\) \(C\), \(12.5\%\) \(D\), \(62.5\%\) \(A\)).
+  \end{itemize}
+\item
+  \textbf{Stage 4 --- Equalized-Horizon Asynchronous CRN Cascades
+  (\(\alpha \in \{0.2, 0.5, 0.8\}\), \(H_{\text{burn}} = 250\),
+  \(H_{\text{eval}} = 250\), \(S = 10\) seeds, \(N = 2048\)):} Evaluates
+  240 stratified ternary cascades (\texttt{m1\_adj},
+  \texttt{d8\_nested}: 40 emergent, 40 quenched, 70
+  \texttt{convergent\_25}, 50 \texttt{active\_11}, 40
+  \texttt{async\_broken\_3}) and 80 stratified quaternary cascades
+  (\texttt{m1\_adj\_d}, \texttt{d8\_nested\_d}: 20 emergent, 20
+  quenched, 25 robust, 15 invaded). Control and Test share identical
+  random update masks at every clock step (\textbf{common random
+  numbers}, CRN), and maximum clock steps scale as
+  \(t_{\max} = \text{round}(H / \alpha)\) to equalize expected updates
+  per site.
+\end{enumerate}
+
+\subsubsection{2.5 Observables and Regime
+Criteria}\label{observables-and-regime-criteria}
+
+Steady-state macroscopic observables---density \(\rho\), normalized
+spatial block entropy \(h_4 = H_4/4\), entropy rate
+\(\Delta h = H_4 - H_3\), activity \(a\), and Deflate level-1
+compression ratio \(C_{\text{zlib}}\)---are averaged over the final
+\(W_t = 50\) synchronous steps (\(40\) clock steps async) strictly
+inside the interior window \(W_{\text{obs}} = 256\).
+
+Microscopic disruption is measured conditionally on \textbf{non-trivial
+trials} (those where Test ever differs from Control during
+\(T_{\text{eval}}\)) via circularly unwrapped span width
+\(w(T_{\text{eval}})\), effective spread speed
+
+\[v = \max\!\left(0,\; \frac{w(T_{\text{eval}}) - 1}{2(T_{\text{eval}} - 1)}\right),\]
+
+full-cone Hamming distance \(d_{\text{cone}}\), and interior
+non-injected Hamming distance \(d_{\text{non-inj}}\) (excluding columns
+of the newly added rule \(C\) or \(D\)). Localized trials are classified
+as \textbf{contained} if \(w \le 13\) or \(v \le 0.05\), and
+\textbf{healed} if \(w = 0\). Across all layouts,
+\(\Delta C_{\text{zlib}} > +0.05\) flags \texttt{emergent\_complex} and
+\(\Delta C_{\text{zlib}} < -0.05\) flags \texttt{order\_induced};
+remaining \texttt{d8\_nested} cascades are labeled
+\texttt{robust\_unchanged} when \(|\Delta C_{\text{zlib}}| \le 0.05\),
+\(|\Delta h_4| \le 0.05\), and \(d_{\text{non-inj}} \le 0.08\), else
+\texttt{intermediate\_shift}. For localized stacks, a triple exhibits
+\textbf{synergistic collapse} on \texttt{m1\_adj} when both binary Mode
+2 pairs \((A, B)\) and \((A, C)\) achieved containment \(\ge 0.90\) yet
+the stacked cascade drops below \(0.90\).
+
+In Stage 4, three distinct freezing fractions are recorded inside
+\(W_{\text{obs}} = 256\): \texttt{global\_frozen} (no unstable site
+anywhere in \(W_{\text{obs}}\)), \texttt{non\_inj\_frozen} (no unstable
+site excluding the newly injected rule), and \texttt{a\_only\_frozen}
+(no unstable site among original base-rule \(A\) columns).
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{3. Experimental Results}\label{experimental-results}
+
+\subsubsection{3.1 Verification and Execution
+Summary}\label{verification-and-execution-summary}
+
+All six automated checks in \texttt{tests/verify\_cascade.py} passed
+prior to running the full pipeline: (i) exact tier loading
+(\texttt{25\ /\ 11\ /\ 3}), (ii) bit-for-bit parity with the prior
+binary Mode 2 step function, (iii) exact equivalence between the batched
+multi-\(C\) kernel and single-pair branching, (iv) strict no-overwrite
+protection for prior foreign columns, (v) zero noise divergence under
+CRN null injection plus circular wrap handling, and (vi) bit-for-bit
+equality between \(N = 1280\) (\texttt{{[}512\ :\ 768{]}}) and
+\(N = 4096\) (\texttt{{[}1920\ :\ 2176{]}}) after
+\(T_{\text{total}} = 500\) steps. Across all three experimental stages,
+\textbf{0 periodic boundary wraps} occurred. Total runtime on 14 CPU
+workers was 1,144s (Stage 2), 330s (Stage 3), and 489s (Stage 4),
+producing compact Parquet summaries totaling 5.19 MB.
+
+\subsubsection{\texorpdfstring{3.2 Stage 2: Ternary Sequential Cascades
+(\texttt{N\ =\ 1280}, \texttt{164,502}
+rows)}{3.2 Stage 2: Ternary Sequential Cascades (N = 1280, 164,502 rows)}}\label{stage-2-ternary-sequential-cascades-n-1280-164502-rows}
+
+Table 3 summarizes regime distributions and conditional containment
+across all 54,834 ordered cascades per layout.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0789}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1053}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1053}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1053}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1053}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1053}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1053}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1053}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1053}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0789}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Layout
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Non-trivial rows
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Mean \(M_1\) \(C_{\text{zlib}}\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Mean \(M_2\) \(C_{\text{zlib}}\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Mean \(\Delta C_{\text{zlib}}\) (nt)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Mean cont. (nt)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Emergent
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Quenched
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Invaded
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Unchanged / Contained / Healed
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{m1\_adj} (\texttt{B@639,\ C@640}) & 37,410 & 0.0514 & 0.0522 &
++0.0012 & 0.9991 & 2 & 14 & \textbf{118} & 33,993 cont. / 3,283
+healed \\
+\texttt{d8\_local} (\texttt{B@0::8,\ C@644}) & 36,383 & 0.0598 & 0.0599
+& +0.0002 & 0.9996 & 7 & 333 & \textbf{60} & 32,450 cont. / 3,533
+healed \\
+\texttt{d8\_nested} (\texttt{B@0::8,\ C@4::8}) & 44,523 & 0.0598 &
+0.0606 & +0.0011 & 0.8589 & \textbf{1,578} & \textbf{1,350} & --- &
+25,531 unch. / 16,064 shift \\
+\end{longtable}
+
+\paragraph{\texorpdfstring{Synergistic Robustness Collapse
+(\texttt{m1\_adj} and
+\texttt{d8\_local})}{Synergistic Robustness Collapse (m1\_adj and d8\_local)}}\label{synergistic-robustness-collapse-m1_adj-and-d8_local}
+
+Every single one of the \textbf{118 \texttt{m1\_adj} invasions} (0.32\%
+of non-trivial cascades) and \textbf{60 \texttt{d8\_local} invasions}
+occurs on base \textbf{Rule 73}. No other rule in the 39-rule pool ever
+failed localized containment under ternary stacking. Table 4 lists the
+most severe synergistic collapses where both Mode 2 binary parents
+\((73, B)\) and \((73, C)\) stayed at or above \(0.90\) containment
+individually yet failed when combined side by side.
+
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1143}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1143}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1143}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0857}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1143}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1143}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1143}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1143}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1143}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+Base \(A\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+First \(B\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Second \(C\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Class combo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Binary \texttt{AB} cont.
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Binary \texttt{AC} cont.
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Stacked \texttt{m1\_adj} cont.
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Final width \(w\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Spread speed \(v\)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+73 & 13 & 1 & \texttt{II+II+II} & 1.000 & 1.000 & \textbf{0.333} & 19.0
+& 0.0361 \\
+73 & 5 & 1 & \texttt{II+II+II} & 1.000 & 1.000 & \textbf{0.500} & 14.8 &
+0.0276 \\
+73 & 13 & 78 & \texttt{II+II+II} & 1.000 & 0.909 & \textbf{0.500} & 17.0
+& 0.0331 \\
+73 & 13 & 77 & \texttt{II+II+II} & 1.000 & 1.000 & \textbf{0.500} & 18.5
+& 0.0351 \\
+73 & 13 & 140 & \texttt{II+II+II} & 1.000 & 0.923 & \textbf{0.500} &
+16.0 & 0.0311 \\
+73 & 13 & 136 & \texttt{I+II+II} & 1.000 & 0.923 & \textbf{0.500} & 16.0
+& 0.0311 \\
+73 & 13 & 200 & \texttt{II+II+II} & 1.000 & 0.909 & \textbf{0.500} &
+16.0 & 0.0311 \\
+73 & 1 & 5 & \texttt{II+II+II} & 1.000 & 1.000 & \textbf{0.600} & 13.2 &
+0.0245 \\
+\end{longtable}
+
+Zero buffered rescues were observed on \texttt{m1\_adj} because all 39
+rules already passed binary containment at \(R_{\text{cont}} \ge 0.90\).
+
+\paragraph{\texorpdfstring{Stratification by Wolfram Class and Binary
+Tier
+(\texttt{d8\_nested})}{Stratification by Wolfram Class and Binary Tier (d8\_nested)}}\label{stratification-by-wolfram-class-and-binary-tier-d8_nested}
+
+Table 5 reports how emergent complexity, quenching, and containment vary
+across Wolfram class combinations and nested robustness tiers on
+\texttt{d8\_nested}.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0968}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1290}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1290}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1290}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1290}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1290}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1290}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1290}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Stratum
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Triples
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Non-trivial
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Mean \(M_1 C_{\text{zlib}}\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Mean \(M_2 C_{\text{zlib}}\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Mean cont. (nt)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Emergent (\%)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Quenched (\%)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Class \texttt{I+I+I} & 336 & 0 & 0.017 & 0.017 & --- & 0.00 & 0.00 \\
+Class \texttt{I+I+II} & 5,208 & 2,565 & 0.045 & 0.044 & 0.887 & 1.19 &
+1.27 \\
+Class \texttt{I+II+II} & 22,320 & 17,356 & 0.060 & 0.060 & 0.864 & 2.47
+& 2.62 \\
+Class \texttt{II+II+II} & 26,970 & 24,602 & 0.063 & 0.065 & 0.852 &
+\textbf{3.57} & 2.60 \\
+Tier \texttt{C+C+C} (\texttt{convergent\_25}) & 13,800 & 8,426 & 0.037 &
+0.038 & \textbf{0.986} & 0.46 & 0.00 \\
+Tier \texttt{A+C+C} & 19,800 & 16,598 & 0.060 & 0.061 & 0.859 & 2.16 &
+2.85 \\
+Tier \texttt{A+A+C} & 8,250 & 7,821 & 0.080 & 0.079 & 0.771 & 4.13 &
+5.59 \\
+Tier \texttt{A+A+A} (\texttt{active\_11}) & 990 & 949 & 0.095 & 0.094 &
+0.692 & 6.06 & \textbf{6.16} \\
+Tier \texttt{A+B+C} & 4,950 & 4,586 & 0.078 & 0.080 & 0.794 & 8.08 &
+3.76 \\
+Tier \texttt{A+A+B} & 990 & 904 & 0.098 & 0.102 & \textbf{0.676} & 11.72
+& 5.45 \\
+Tier \texttt{A+B+B} & 198 & 183 & 0.091 & 0.102 & 0.734 & 15.15 &
+3.03 \\
+Tier \texttt{B+B+B} (\texttt{async\_broken\_3}) & 6 & 6 & 0.075 & 0.089
+& 0.778 & \textbf{16.67} & 0.00 \\
+\end{longtable}
+
+Whereas pure \texttt{convergent\_25} cascades (\texttt{C+C+C}) remain
+98.6\% contained with only 0.46\% emergence and 0.00\% quenching, every
+step toward active (\texttt{A}) or async-fragile (\texttt{B}) rules
+increases emergence sharply, peaking at 15.15\% (\texttt{A+B+B}) and
+16.67\% (\texttt{B+B+B}).
+
+\paragraph{\texorpdfstring{Strongest Bidirectional Shifts in
+\texttt{d8\_nested}}{Strongest Bidirectional Shifts in d8\_nested}}\label{strongest-bidirectional-shifts-in-d8_nested}
+
+Table 6 lists the strongest emergent and quenched ternary cascades
+measured strictly inside \texttt{{[}512\ :\ 768{]}}. The highest
+absolute compressibility reached across Stage 2 is
+\textbf{\(C_{\text{zlib}} = 0.905\)}.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1034}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1034}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1034}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1379}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1379}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1379}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1379}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1379}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Direction
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\(A \to B \to C\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Class combo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(M_1\) \(C_{\text{zlib}}\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(M_2\) \(C_{\text{zlib}}\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(\Delta C_{\text{zlib}}\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(M_2\) \(h_4\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(M_2\) \(\Delta h\)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Emergent & \(73 \to 32 \to 33\) & \texttt{I+II+II} & 0.378 &
+\textbf{0.895} & \textbf{+0.516} & 0.966 & 0.958 \\
+Emergent & \(28 \to 232 \to 50\) & \texttt{II+II+II} & 0.076 & 0.473 &
++0.397 & 0.956 & 0.933 \\
+Emergent & \(28 \to 178 \to 50\) & \texttt{II+II+II} & 0.109 & 0.490 &
++0.381 & 0.943 & 0.916 \\
+Emergent & \(73 \to 160 \to 51\) & \texttt{I+II+II} & 0.319 & 0.698 &
++0.379 & 0.984 & 0.969 \\
+Emergent & \(28 \to 23 \to 50\) & \texttt{II+II+II} & 0.083 & 0.461 &
++0.378 & 0.913 & 0.880 \\
+Emergent & \(28 \to 164 \to 50\) & \texttt{II+II+II} & 0.091 & 0.467 &
++0.377 & 0.941 & 0.923 \\
+Emergent & \(28 \to 33 \to 50\) & \texttt{II+II+II} & 0.131 & 0.507 &
++0.376 & 0.942 & 0.904 \\
+Quenched & \(73 \to 33 \to 160\) & \texttt{I+II+II} & 0.556 &
+\textbf{0.089} & \textbf{−0.468} & 0.915 & 0.690 \\
+Quenched & \(73 \to 33 \to 23\) & \texttt{II+II+II} & 0.556 & 0.090 &
+−0.466 & 0.899 & 0.783 \\
+Quenched & \(73 \to 1 \to 23\) & \texttt{II+II+II} & 0.542 & 0.089 &
+−0.453 & 0.893 & 0.733 \\
+Quenched & \(73 \to 1 \to 51\) & \texttt{II+II+II} & 0.542 & 0.096 &
+−0.446 & 0.905 & 0.742 \\
+Quenched & \(73 \to 33 \to 168\) & \texttt{I+II+II} & 0.556 & 0.129 &
+−0.428 & 0.972 & 0.934 \\
+Quenched & \(73 \to 1 \to 19\) & \texttt{II+II+II} & 0.542 & 0.120 &
+−0.422 & 0.899 & 0.737 \\
+Quenched & \(73 \to 33 \to 0\) & \texttt{I+II+II} & 0.556 & 0.134 &
+−0.422 & 0.882 & 0.746 \\
+\end{longtable}
+
+Two striking structural motifs stand out: \textbf{Rule 50} acts as a
+recurring complexity igniter across nearly every \(28 + B\) mixture
+(raising \(C_{\text{zlib}}\) from \(0.08\text{–}0.13\) to
+\(0.46\text{–}0.51\)), while Class I rules \textbf{0, 160, and 168} can
+quench the active \((73 + 33)\) mixture from \(0.556\) down to
+\(0.089\text{–}0.134\).
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Stage 2 regime breakdown by layout, Wolfram class mix shifts, and base-rule tier stability}]{figures/stage2_regimes_and_tiers.png}}
+\caption{Stage 2 regime breakdown by layout, Wolfram class mix shifts,
+and base-rule tier stability}
+\end{figure}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Paired M1 control versus M2 injected normalized compression ratios inside the interior observation window}]{figures/stage2_m1_vs_m2_zlib.png}}
+\caption{Paired M1 control versus M2 injected normalized compression
+ratios inside the interior observation window}
+\end{figure}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Spacetime diagrams inside the interior window {[}512:767{]} of N=1280 for top emergent, top quenched, synergistic collapse, and chiral ordering cases}]{figures/ternary_contact_sheet.png}}
+\caption{Spacetime diagrams inside the interior window {[}512:767{]} of
+N=1280 for top emergent, top quenched, synergistic collapse, and chiral
+ordering cases}
+\end{figure}
+
+\subsubsection{3.3 Ordering Asymmetry and Path-Order
+Hysteresis}\label{ordering-asymmetry-and-path-order-hysteresis}
+
+Comparing every unordered pair \(\{B, C\}\) in reverse order
+(\(A \to B \to C\) versus \(A \to C \to B\); 27,417 unordered
+comparisons per layout) separates \textbf{spatial chirality} from
+\textbf{dynamical path-order hysteresis}:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Localized chirality (\texttt{m1\_adj}, 23,098 non-trivial
+  comparisons):} Mean \(|\Delta C_{\text{zlib}}| = 0.0020\), maximum
+  \(0.0471\), with \textbf{0.00\%} exceeding \(0.05\). However,
+  \textbf{0.31\%} shift containment by more than \(0.20\) on borderline
+  Rule 73 pairs.
+\item
+  \textbf{Path-order hysteresis (\texttt{d8\_nested}, 24,854 non-trivial
+  comparisons):} Although the final rule maps \(R_2(A, B, C)\) and
+  \(R_2(A, C, B)\) are shift-equivalent (swapping offsets \(0::8\) and
+  \(4::8\)), \textbf{7.17\%} of pairs differ by
+  \(|\Delta C_{\text{zlib}}| > 0.05\) (\textbf{4.71\%} by \(> 0.10\);
+  maximum \textbf{\(0.257\)}), and \textbf{14.55\%} shift containment by
+  more than \(0.20\) (Table 7).
+\end{itemize}
+
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1304}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1739}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+Base \(A\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Pair \(\{B, C\}\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(A \to B \to C\) \(C_{\text{zlib}}\) (cont.)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(A \to C \to B\) \(C_{\text{zlib}}\) (cont.)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(|\Delta C_{\text{zlib}}|\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(|\Delta \text{cont.}|\)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+73 & \(\{50, 72\}\) & 0.482 (0.833) & 0.225 (0.000) & \textbf{0.257} &
+\textbf{0.833} \\
+73 & \(\{33, 72\}\) & 0.388 (0.000) & 0.158 (0.000) & 0.229 & 0.000 \\
+73 & \(\{29, 50\}\) & 0.221 (0.000) & 0.448 (0.000) & 0.227 & 0.000 \\
+94 & \(\{33, 36\}\) & 0.376 (0.000) & 0.161 (0.000) & 0.215 & 0.000 \\
+94 & \(\{33, 44\}\) & 0.434 (0.500) & 0.222 (0.000) & 0.212 & 0.500 \\
+73 & \(\{33, 76\}\) & 0.401 (0.000) & 0.190 (0.000) & 0.211 & 0.000 \\
+73 & \(\{72, 77\}\) & 0.313 (1.000) & 0.112 (0.000) & 0.201 &
+\textbf{1.000} \\
+73 & \(\{77, 200\}\) & 0.100 (0.000) & 0.297 (1.000) & 0.198 &
+\textbf{1.000} \\
+8 & \(\{1, 5\}\) & 0.219 (1.000) & 0.031 (1.000) & 0.188 & 0.000 \\
+\end{longtable}
+
+In addition to complex Class II hysteresis---including complete
+containment flips from \(1.000\) to \(0.000\) on \((73, 72, 77)\) and
+\((73, 77, 200)\)---the scatter plot exhibits a sharp rectangular
+boundary near \(0.22\) caused by an \textbf{information-erasure
+mechanism}: when Class I rules (such as 8 or 128) run first alongside a
+non-preserving partner \(B\), the lattice collapses to all zeros before
+identity Rule 204 or Rule 1 arrives
+(\(C_{\text{zlib}} \approx 0.008\text{–}0.031\)). When the preserving
+rule arrives \emph{first}, it traps nonzero sites that survive the
+burn-in epoch and sustain permanent periodic structures
+(\(C_{\text{zlib}} \approx 0.219\text{–}0.225\)).
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Comparison of chiral ordering on m1\_adj and path-order hysteresis on d8\_nested}]{figures/ordering_impact_ternary.png}}
+\caption{Comparison of chiral ordering on m1\_adj and path-order
+hysteresis on d8\_nested}
+\end{figure}
+
+\subsubsection{\texorpdfstring{3.4 Stage 3: Quaternary Sequential
+Cascades (\texttt{N\ =\ 1792}, \texttt{21,600}
+rows)}{3.4 Stage 3: Quaternary Sequential Cascades (N = 1792, 21,600 rows)}}\label{stage-3-quaternary-sequential-cascades-n-1792-21600-rows}
+
+Adding a fourth rule \(D\) reveals striking \textbf{non-monotonic
+reversal} of Stage 2 extremes (Table 8).
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0769}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1026}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1026}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1026}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1026}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1026}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1026}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1026}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1026}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1026}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Layout \& Stage-2 cohort
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Rows
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Non-trivial
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Mean \(M_2\) \(C_{\text{zlib}}\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Mean \(M_3\) \(C_{\text{zlib}}\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Mean \(\Delta C_{\text{zlib}}\) (nt)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Mean cont. (nt)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Emergent (+D)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Quenched (+D)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Invaded (+D)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{d8\_nested\_d} / \texttt{robust\_survivor} & 5,400 & 4,234 &
+0.054 & 0.060 & +0.0067 & 0.691 & 220 (5.2\%) & 59 (1.4\%) & --- \\
+\texttt{d8\_nested\_d} / \texttt{top\_emergent} & 1,800 & 1,588 & 0.450
+& \textbf{0.220} & \textbf{−0.2606} & 0.192 & 46 (2.9\%) & \textbf{1,326
+(83.5\%)} & --- \\
+\texttt{d8\_nested\_d} / \texttt{top\_quenched} & 1,800 & 1,794 & 0.124
+& 0.163 & +0.0385 & 0.243 & \textbf{492 (27.4\%)} & 217 (12.1\%) &
+--- \\
+\texttt{d8\_nested\_d} / \texttt{top\_order\_sensitive} & 1,800 & 1,796
+& 0.291 & 0.191 & −0.1006 & 0.220 & 201 (11.2\%) & 1,136 (63.3\%) &
+--- \\
+\texttt{m1\_adj\_d} / \texttt{robust\_survivor} & 5,400 & 3,763 & 0.045
+& 0.046 & +0.0020 & \textbf{1.000} & 8 & 0 & 0 \\
+\texttt{m1\_adj\_d} / \texttt{top\_emergent} & 1,800 & 1,500 & 0.118 &
+0.118 & −0.0011 & 0.978 & 0 & 0 & 125 \\
+\texttt{m1\_adj\_d} / \texttt{top\_quenched} & 1,800 & 1,716 & 0.441 &
+0.439 & −0.0026 & 0.918 & 0 & 0 & \textbf{734} \\
+\texttt{m1\_adj\_d} / \texttt{top\_order\_sensitive} & 1,800 & 1,753 &
+0.435 & 0.436 & +0.0007 & 0.915 & 0 & 0 & \textbf{821} \\
+\end{longtable}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Collapse of emergent ternary mixtures:} \textbf{83.5\%} of
+  \texttt{top\_emergent} triples collapse upon adding \(D\) in
+  \texttt{d8\_nested\_d}. The peak Stage 2 cascade \(73 \to 32 \to 33\)
+  (\(0.891\)) drops back to \textbf{\(0.106\text{–}0.122\)}
+  (\(\Delta C_{\text{zlib}} = -0.784\)) when followed by Rule 29, 94,
+  156, or 78.
+\item
+  \textbf{Rebound of quenched ternary mixtures:} \textbf{27.4\%} of
+  \texttt{top\_quenched} triples rebound back into high complexity,
+  achieving the highest compression ratios recorded across the entire
+  study:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \(73 \to 33 \to 19 \to 160\): \(0.155 \to\) \textbf{\(0.922\)}
+    (\(\Delta = \mathbf{+0.767}\), \(h_4 = 0.979\),
+    \(\Delta h = 0.970\))
+  \item
+    \(73 \to 33 \to 51 \to 104\): \(0.132 \to\) \textbf{\(0.880\)}
+    (\(\Delta = \mathbf{+0.748}\), \(h_4 = 0.973\))
+  \item
+    \(73 \to 33 \to 51 \to 40\): \(0.132 \to 0.866\)
+    (\(\Delta = +0.734\))
+  \item
+    \(73 \to 33 \to 51 \to 168\): \(0.132 \to 0.862\)
+    (\(\Delta = +0.730\))
+  \end{itemize}
+\item
+  \textbf{Localized stacking at four rules (\texttt{m1\_adj\_d}):} The
+  \texttt{robust\_survivor} cohort stays \textbf{100.0\%} contained
+  across 3,763 non-trivial cascades, whereas adding \(D\) adjacent to
+  \([B, C]\) in the \texttt{top\_quenched} and
+  \texttt{top\_order\_sensitive} cohorts produces 734 and 821 invasions
+  respectively (all concentrated on Rule 73 / active mixtures).
+\end{itemize}
+
+\subsubsection{\texorpdfstring{3.5 Stage 4: Asynchronous CRN Cascades
+(\texttt{N\ =\ 2048}, \texttt{1,920} summary
+rows)}{3.5 Stage 4: Asynchronous CRN Cascades (N = 2048, 1,920 summary rows)}}\label{stage-4-asynchronous-crn-cascades-n-2048-1920-summary-rows}
+
+Table 9 summarizes coupled-noise asynchronous containment and interior
+freezing separation across synchrony rates
+\(\alpha \in \{0.2, 0.5, 0.8\}\).
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0857}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1143}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1143}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1143}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1143}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1143}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1143}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1143}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1143}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Stage / Layout
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(\alpha\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Control conv.
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Test conv.
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(\Delta\) conv.
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Global frozen
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Non-inj. frozen
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(A\)-only frozen
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+CRN cont. (nt)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Ternary \texttt{m1\_adj} (\(n = 240\)) & 0.2 & 0.274 & 0.209 & −0.065 &
+0.213 & 0.273 & 0.334 & \textbf{0.909} \\
+Ternary \texttt{m1\_adj} (\(n = 240\)) & 0.5 & 0.280 & 0.214 & −0.066 &
+0.214 & 0.273 & 0.328 & \textbf{0.873} \\
+Ternary \texttt{m1\_adj} (\(n = 240\)) & 0.8 & 0.268 & 0.205 & −0.063 &
+0.205 & 0.262 & 0.320 & \textbf{0.908} \\
+Ternary \texttt{d8\_nested} (\(n = 240\)) & 0.2 & 0.274 & 0.186 & −0.088
+& 0.193 & 0.290 & 0.407 & 0.454 \\
+Ternary \texttt{d8\_nested} (\(n = 240\)) & 0.5 & 0.275 & 0.183 & −0.092
+& 0.191 & 0.289 & 0.407 & 0.461 \\
+Ternary \texttt{d8\_nested} (\(n = 240\)) & 0.8 & 0.226 & 0.170 & −0.055
+& 0.175 & 0.272 & 0.391 & 0.470 \\
+Quaternary \texttt{m1\_adj\_d} (\(n = 80\)) & 0.2 & 0.055 & 0.045 &
+−0.010 & 0.045 & 0.053 & 0.063 & \textbf{0.982} \\
+Quaternary \texttt{m1\_adj\_d} (\(n = 80\)) & 0.5 & 0.055 & 0.044 &
+−0.011 & 0.044 & 0.055 & 0.063 & \textbf{0.969} \\
+Quaternary \texttt{m1\_adj\_d} (\(n = 80\)) & 0.8 & 0.059 & 0.042 &
+−0.016 & 0.042 & 0.059 & 0.063 & \textbf{0.982} \\
+Quaternary \texttt{d8\_nested\_d} (\(n = 80\)) & 0.2 & 0.050 & 0.038 &
+−0.013 & 0.040 & 0.053 & 0.259 & 0.223 \\
+Quaternary \texttt{d8\_nested\_d} (\(n = 80\)) & 0.5 & 0.050 & 0.038 &
+−0.013 & 0.039 & 0.051 & 0.255 & 0.219 \\
+Quaternary \texttt{d8\_nested\_d} (\(n = 80\)) & 0.8 & 0.050 & 0.038 &
+−0.013 & 0.044 & 0.056 & 0.260 & 0.215 \\
+\end{longtable}
+
+Three findings mirror and extend the binary asynchronous results:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Persistence of the intermediate-\(\alpha\) fragility minimum:}
+  Both ternary (\texttt{m1\_adj}: \(0.909 \to 0.873 \to 0.908\)) and
+  quaternary (\texttt{m1\_adj\_d}: \(0.982 \to 0.969 \to 0.982\))
+  localized stacks dip at \(\alpha = 0.5\), driven primarily by
+  \texttt{async\_broken\_3} bases (ternary \texttt{m1\_adj} containment
+  drops from \(0.538\) at \(\alpha = 0.2\) to \textbf{\(0.306\)} at
+  \(\alpha = 0.5\), rebounding to \(0.485\) at \(\alpha = 0.8\)).
+\item
+  \textbf{Sharp drop in bulk periodic containment:} As periodic
+  inclusions accumulate from 3 to 4 rules, mean CRN containment falls
+  from \(0.454\text{–}0.470\) (\texttt{d8\_nested}) to
+  \textbf{\(0.215\text{–}0.223\)} (\texttt{d8\_nested\_d}), with global
+  convergence declining to \(3.8\%\).
+\item
+  \textbf{Critical separation of base-only freezing:} On
+  \texttt{d8\_nested} at \(\alpha = 0.5\), \texttt{convergent\_25}
+  cascades appear only 34.4\% globally frozen
+  (\texttt{test\_conv\ =\ 0.337})---yet non-\(C\) sites are 65.7\%
+  frozen and original base-rule \(A\) sites are \textbf{96.7\% frozen}.
+  Even in \texttt{quaternary\ /\ d8\_nested\_d\ /\ quenched\_q}, global
+  and non-\(D\) freezing are \(0.0\%\) while original \(A\) columns
+  freeze \textbf{70.0\%} of the time.
+\end{enumerate}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Stage 3 quaternary regime reversals, Stage 4 CRN containment across alpha, and interior freezing separation}]{figures/stage3_quaternary_and_async.png}}
+\caption{Stage 3 quaternary regime reversals, Stage 4 CRN containment
+across alpha, and interior freezing separation}
+\end{figure}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{4. Discussion}\label{discussion}
+
+\subsubsection{4.1 Why Infinite-Lattice Sizing
+Mattered}\label{why-infinite-lattice-sizing-mattered}
+
+Enforcing \((N - W_{\text{obs}})/2 \ge T_{\text{total}}\) across the
+full multi-stage history rather than only during the final branch
+exposed an important methodological point. An earlier exploratory pass
+using \(N = 1024\) (archived separately) reproduced the same macroscopic
+motifs---Rule 73 fragility, Rule 50 ignition, peak \(73 \to 32 \to 33\)
+emergence followed by Stage 3 collapse, \(73 \to 33 \to 19/51\) rebound,
+path-order hysteresis, and the \(\alpha = 0.5\) CRN dip---but reported 0
+\texttt{m1\_adj} invasions and only 13 \texttt{d8\_local} invasions.
+Sizing the rings strictly to \(N = 1280\), \(1792\), and \(2048\) with
+interior \(W_{\text{obs}} = 256\) revealed 118 \texttt{m1\_adj}
+synergistic collapses and 60 \texttt{d8\_local} invasions (all on Rule
+73) and pushed peak observed \(C_{\text{zlib}}\) from \(0.866\) to
+\(0.905\) (ternary) and from \(0.853\) to \(0.922\) (quaternary). While
+independent row realizations at \(S = 6\) seeds contribute modest
+finite-sample variance, guaranteeing zero causal contact with periodic
+boundaries eliminates an avoidable confounder in multi-stage CA studies.
+
+\subsubsection{4.2 Mechanism of Non-Monotonic Complexity
+Oscillation}\label{mechanism-of-non-monotonic-complexity-oscillation}
+
+In one-dimensional nested periodic layering (\texttt{d8\_nested} \(\to\)
+\texttt{d8\_nested\_d}), each added foreign rule bisects the remaining
+base-rule \(A\) intervals: spacing drops from \(8\) (\texttt{M1}: 12.5\%
+foreign) to \(4\) (\texttt{M2}: 25.0\% foreign) to \(2\) (\texttt{M3}:
+37.5\% foreign, leaving 62.5\% \(A\)). Rather than pushing the lattice
+monotonically toward disorder, each bisection changes the
+\textbf{spatial wavelength of boundary frustration}. When a newly
+inserted rule matches or blocks the phase of propagating defects emitted
+by earlier rules, high-complexity turbulence
+(\(C_{\text{zlib}} \approx 0.89\)) locks rapidly into vertical stripes
+(\(C_{\text{zlib}} \approx 0.11\)); conversely, inserting an
+incompatible phase divider into a locked ternary state shatters it back
+into near-incompressible dynamics (\(C_{\text{zlib}} \approx 0.92\)).
+This directly generalizes the binary Mode 2 observation that sparse
+periodic inclusions (\(d = 32\)) maximize emergent complexity more
+strongly than dense alternating mixtures (\(d = 2\)).
+
+\subsubsection{4.3 Hysteresis as an Emergent Consequence of Sequential
+Mixing}\label{hysteresis-as-an-emergent-consequence-of-sequential-mixing}
+
+In spatial rule mixing, history matters even when the final rule map is
+identical up to spatial translation. Because every sequential stage
+injects a new rule into the \textbf{already evolved state} of the
+previous stage, transient attractors reached during burn-in constrain
+what subsequent rules can see. At the simplest extreme, Class I rules
+irreversibly erase state information before an identity or memory rule
+arrives; among Class II rules, the order of introduction between Rules
+50, 72, 77, and 200 flips both macroscopic compressibility (by up to
+\(0.257\)) and complete spatial containment (from \(1.000\) to
+\(0.000\)).
+
+\subsubsection{4.4 Practical Implications for Multi-Rule
+Robustness}\label{practical-implications-for-multi-rule-robustness}
+
+Three conclusions generalize cleanly beyond binary mixing: (i)
+\textbf{binary robustness does not guarantee multi-rule stability}, even
+against adjacent defects (Rule 73); (ii) \textbf{tier inheritance is
+strongly predictive}, with \texttt{convergent\_25}-only cascades
+maintaining 98.6\% sync containment and 96.7\% \(A\)-only async
+freezing; and (iii) \textbf{measuring only global fixed points
+drastically underestimates base-layer stability} in multi-rule mixtures,
+because persistent oscillations on minority foreign columns mask
+complete freezing of the original base substrate.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{5. Limitations}\label{limitations}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Class I and II restriction:} Because zero Class III or Class
+  IV ECAs passed binary Mode 2 robustness, all cascades here combine
+  Class I and Class II rules; cross-mixing robust bases with chaotic
+  Class III or complex Class IV rules remains an important follow-up.
+\item
+  \textbf{Sample sizes and gated cohorts:} Stage 2 uses \(S = 6\) seeds
+  per ordered triple across all 54,834 cascades (so borderline Rule 73
+  estimates carry finite-sample uncertainty that warrants high-seed
+  verification, e.g., \(S = 30\)). Stages 3 and 4 evaluate deterministic
+  stratified cohorts rather than all \(1{,}974{,}024\) four-rule
+  cascades.
+\item
+  \textbf{Asymptotic horizons and stochastic tails:} Burn-in and
+  evaluation windows are fixed at 250 steps (sync) or 250 effective
+  sweeps (async); longer horizons could shift borderline hysteresis
+  boundaries. Under \(\alpha\)-asynchronous updating, \(N = 2048\)
+  ensures interior isolation in expected-time units, verified
+  empirically via zero periodic wrap events.
+\item
+  \textbf{Chaos versus computation:} Normalized compression ratio
+  \(C_{\text{zlib}}\) and block entropy \(h_4\) separate ordered,
+  periodic, and aperiodic dynamics reliably but do not distinguish Class
+  III chaos from Class IV glider-based computation.
+\end{enumerate}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{6. Conclusion}\label{conclusion}
+
+Sequential multi-class mixing of individually robust Class I and Class
+II Elementary Cellular Automata produces rich, non-additive behavior
+that cannot be inferred from binary tests alone. Under exact
+infinite-lattice interior observation (\(N = 1280\), \(1792\), \(2048\);
+\(W_{\text{obs}} = 256\); zero boundary wraps), stacking two
+individually contained defects reveals 118 synergistic collapses on
+borderline Rule 73, nested periodic layering produces up to
+\(C_{\text{zlib}} = 0.905\) (ternary) and \(0.922\) (quaternary)
+alongside sharp quenching, and addition order generates pronounced
+path-order hysteresis in 7.17\% of shift-equivalent ternary pairs.
+Extending cascades from three to four rules reverses complexity
+non-monotonically---quenching 83.5\% of previously emergent mixtures
+while rebounding 27.4\% of previously quenched ones. Under coupled-noise
+asynchronous updating, intermediate-synchrony fragility
+(\(\alpha = 0.5\)) persists across both ternary and quaternary stacks,
+while separating original base-rule freezing from global freezing
+remains essential for interpreting multi-rule stability.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Appendix: Reproducibility and
+Artifacts}\label{appendix-reproducibility-and-artifacts}
+
+All code, configuration, verification tests, figures, and summary
+datasets reside strictly inside \texttt{multiclass/} (zero edits to
+prior \texttt{Approach\ 2/} files):
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Configuration:} \texttt{multiclass/config.yaml}
+  (\texttt{seed\_root:\ 20261227})
+\item
+  \textbf{Core engine \& tests:} \texttt{multiclass/src/engine.py},
+  \texttt{multiclass/src/rules.py}, \texttt{multiclass/src/metrics.py},
+  \texttt{multiclass/tests/verify\_cascade.py}
+\item
+  \textbf{Pipeline scripts:} \texttt{stage2\_ternary.py},
+  \texttt{stage3\_quaternary.py}, \texttt{stage4\_async.py},
+  \texttt{analyze.py}, \texttt{visualize.py}
+\item
+  \textbf{Compact datasets:}
+  \texttt{multiclass/results/stage2\_ternary/ternary\_cascade\_summary.parquet}
+  (4.34 MB),
+  \texttt{multiclass/results/stage3\_quaternary/quaternary\_cascade\_summary.parquet}
+  (0.79 MB),
+  \texttt{multiclass/results/async/async\_cascade\_summary.parquet}
+  (0.06 MB)
+\item
+  \textbf{Analysis tables \& manifests:}
+  \texttt{multiclass/results/analysis/analysis\_summary.json} and
+  companion CSV tables; stage manifests with exact seeds, coordinates,
+  and runtimes
+\end{itemize}
+
+\end{document}

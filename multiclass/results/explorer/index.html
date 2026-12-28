@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Multi-Class Sequential ECA Explorer</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --border: #d9dde4;
+    --text: #18202c;
+    --muted: #5a6577;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --red: #dc2626;
+    --indigo: #4f46e5;
+    --green: #059669;
+    --amber: #d97706;
+    --ruleA: #e2e8f0;
+    --ruleB: #2563eb;
+    --ruleC: #dc2626;
+    --ruleD: #059669;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+  header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  header .sub {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 2px;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #eef2ff;
+    color: #3730a3;
+    border: 1px solid #c7d2fe;
+  }
+  .badge.ok { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+  .badge.warn { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+  .badge.bad { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+
+  main {
+    max-width: 1460px;
+    margin: 0 auto;
+    padding: 14px 18px 36px;
+    display: grid;
+    gap: 14px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 15px;
+    box-shadow: var(--shadow);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    align-items: end;
+  }
+  .ctrl {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .ctrl label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  select, input[type="number"], input[type="text"] {
+    height: 31px;
+    padding: 0 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--text);
+    font-size: 12.5px;
+    font-family: inherit;
+  }
+  input[type="number"] { width: 72px; font-variant-numeric: tabular-nums; }
+  button {
+    height: 31px;
+    padding: 0 11px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  button:hover { background: #f1f5f9; border-color: #94a3b8; }
+  button.primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  button.primary:hover { background: #1d4ed8; }
+  button.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: #93c5fd;
+  }
+  .btn-group { display: flex; gap: 4px; align-items: center; }
+
+  .rule-tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    align-items: center;
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px solid #eef0f4;
+    font-size: 12px;
+  }
+  .swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    margin-right: 4px;
+    vertical-align: -1px;
+    border: 1px solid rgba(0,0,0,0.15);
+  }
+
+  .metrics-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+    gap: 8px;
+  }
+  .metric {
+    background: #f8fafc;
+    border: 1px solid #e5e9f0;
+    border-radius: 7px;
+    padding: 7px 10px;
+  }
+  .metric .k {
+    font-size: 10.5px;
+    color: var(--muted);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .metric .v {
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    margin-top: 1px;
+  }
+  .metric .d {
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .canvas-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 980px) {
+    .canvas-grid { grid-template-columns: 1fr; }
+  }
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .panel-head span.meta { font-weight: 400; color: var(--muted); font-size: 11px; }
+  .rule-strip {
+    width: 100%;
+    height: 10px;
+    display: block;
+    border: 1px solid #cbd5e1;
+    border-bottom: none;
+    image-rendering: pixelated;
+  }
+  canvas.spacetime {
+    width: 100%;
+    height: auto;
+    display: block;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    image-rendering: pixelated;
+    cursor: crosshair;
+  }
+  .axis-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .hover-info {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+    min-height: 18px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Browser Table */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .tab {
+    height: 28px;
+    padding: 0 10px;
+    font-size: 12px;
+    border-radius: 999px;
+  }
+  .table-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .table-wrap {
+    max-height: 360px;
+    overflow: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  thead th {
+    position: sticky;
+    top: 0;
+    background: #f1f5f9;
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid #cbd5e1;
+    font-size: 11px;
+    text-transform: uppercase;
+    color: #334155;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 5px 8px;
+    border-bottom: 1px solid #eef2f6;
+    white-space: nowrap;
+  }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: #eff6ff; }
+  tbody tr.selected { background: #dbeafe; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; }
+  .pos { color: var(--red); font-weight: 600; }
+  .neg { color: var(--indigo); font-weight: 600; }
+  .check-inline { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text); height: 31px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Multi-Class Sequential ECA Explorer <span class="badge ok">100% Offline • Exact Infinite-Lattice Window</span></h1>
+    <div class="sub">Live rule-map cascade simulator (<code>M1 = A+B</code> → <code>M2 = +C</code> → <code>M3 = +D</code>) with interior <code>W_obs = 256</code> window — zero boundary contact, zero stored PNGs.</div>
+  </div>
+  <div id="sizingBadge" class="badge">N = 1280 • [512:768] • Margin 512 ≥ 500</div>
+</header>
+
+<main>
+  <!-- Controls -->
+  <section class="card">
+    <div class="controls">
+      <div class="ctrl">
+        <label>Layout / Stage</label>
+        <select id="layoutSel">
+          <option value="d8_nested">Stage 2: d8_nested (B@0::8, C@4::8)</option>
+          <option value="m1_adj">Stage 2: m1_adj (B@639, C@640)</option>
+          <option value="d8_local">Stage 2: d8_local (B@0::8, C@644)</option>
+          <option value="d8_nested_d">Stage 3: d8_nested_d (+D@2::8)</option>
+          <option value="m1_adj_d">Stage 3: m1_adj_d (B,C,D @ 895–897)</option>
+        </select>
+      </div>
+
+      <div class="ctrl"><label>Base A</label><select id="ruleA"></select></div>
+      <div class="ctrl"><label>Rule B</label><select id="ruleB"></select></div>
+      <div class="ctrl"><label>Rule C</label><select id="ruleC"></select></div>
+      <div class="ctrl" id="ruleDWrap" style="display:none;"><label>Rule D</label><select id="ruleD"></select></div>
+
+      <div class="ctrl">
+        <label>Update Mode</label>
+        <select id="updateMode">
+          <option value="sync">Synchronous (α = 1.0)</option>
+          <option value="async">Async CRN (α &lt; 1)</option>
+        </select>
+      </div>
+      <div class="ctrl" id="alphaWrap" style="display:none;">
+        <label>Alpha (α)</label>
+        <select id="alphaSel">
+          <option value="0.2">0.2</option>
+          <option value="0.5" selected>0.5</option>
+          <option value="0.8">0.8</option>
+        </select>
+      </div>
+
+      <div class="ctrl">
+        <label>Seed</label>
+        <div class="btn-group">
+          <button id="seedPrev" title="Previous seed">−</button>
+          <input id="seedInput" type="number" value="0" min="0" max="9999" />
+          <button id="seedNext" title="Next seed">+</button>
+          <button id="seedRand" title="Random seed">🎲</button>
+        </div>
+      </div>
+
+      <div class="ctrl">
+        <label>View</label>
+        <div class="btn-group">
+          <button id="viewSingle" class="active">Ctrl / Test / Diff</button>
+          <button id="viewCompare">A→B→C vs A→C→B</button>
+        </div>
+      </div>
+
+      <div class="ctrl">
+        <label>&nbsp;</label>
+        <div class="btn-group">
+          <button id="swapBC" title="Swap B and C">⇄ Swap B↔C</button>
+          <button id="runBtn" class="primary">Run</button>
+          <button id="exportBtn" title="Export PNG snapshot">PNG</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="rule-tag-row">
+      <span><span class="swatch" style="background:var(--ruleA);"></span><strong>A</strong> (base)</span>
+      <span><span class="swatch" style="background:var(--ruleB);"></span><strong>B</strong> (1st foreign)</span>
+      <span><span class="swatch" style="background:var(--ruleC);"></span><strong>C</strong> (2nd foreign)</span>
+      <span><span class="swatch" style="background:var(--ruleD);"></span><strong>D</strong> (3rd foreign)</span>
+      <label class="check-inline" style="margin-left:auto;"><input type="checkbox" id="showFullTimeline" /> Show full burn-in timeline (dashed line = injection)</label>
+      <label class="check-inline"><input type="checkbox" id="unlockAllRules" /> Unlock all 0–255 rules (incl. III/IV)</label>
+    </div>
+  </section>
+
+  <!-- Live Metrics -->
+  <section class="metrics-bar" id="metricsBar"></section>
+
+  <!-- Canvases -->
+  <section class="card">
+    <div class="canvas-grid">
+      <div class="panel">
+        <div class="panel-head"><span id="title0">Control</span><span class="meta" id="meta0"></span></div>
+        <canvas id="strip0" class="rule-strip" width="256" height="1"></canvas>
+        <canvas id="cv0" class="spacetime" width="256" height="250"></canvas>
+        <div class="axis-row"><span id="ax0L">512</span><span id="ax0M">640</span><span id="ax0R">767</span></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span id="title1">Injected</span><span class="meta" id="meta1"></span></div>
+        <canvas id="strip1" class="rule-strip" width="256" height="1"></canvas>
+        <canvas id="cv1" class="spacetime" width="256" height="250"></canvas>
+        <div class="axis-row"><span id="ax1L">512</span><span id="ax1M">640</span><span id="ax1R">767</span></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span id="title2">Pointwise Diff |Test − Ctrl|</span><span class="meta" id="meta2"></span></div>
+        <canvas id="strip2" class="rule-strip" width="256" height="1"></canvas>
+        <canvas id="cv2" class="spacetime" width="256" height="250"></canvas>
+        <div class="axis-row"><span id="ax2L">512</span><span id="ax2M">640</span><span id="ax2R">767</span></div>
+      </div>
+    </div>
+    <div class="hover-info" id="hoverInfo">Hover over any spacetime diagram to inspect exact (column, timestep, assigned rule, cell value). Click any preset below to load.</div>
+  </section>
+
+  <!-- Verified Results Browser -->
+  <section class="card">
+    <div class="table-toolbar">
+      <div class="tabs" id="catTabs"></div>
+      <input id="searchBox" type="text" placeholder="Search rule, class (I+II+II), tier (A+B+C)..." style="width:270px;" />
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-col="cat">Category</th>
+            <th data-col="layout">Layout</th>
+            <th data-col="seq">Cascade</th>
+            <th data-col="cls">Class Mix</th>
+            <th data-col="tier">Tier</th>
+            <th data-col="m_prev">Prev Metric</th>
+            <th data-col="m_cur">New Metric</th>
+            <th data-col="delta">Δ / Gap</th>
+            <th data-col="cont">Cont.</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody id="presetBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+const ROBUST_RULES = [{"rule": 0, "cls": "I", "tier": "convergent_25"}, {"rule": 1, "cls": "II", "tier": "active_11"}, {"rule": 4, "cls": "II", "tier": "convergent_25"}, {"rule": 5, "cls": "II", "tier": "active_11"}, {"rule": 8, "cls": "I", "tier": "convergent_25"}, {"rule": 12, "cls": "II", "tier": "convergent_25"}, {"rule": 13, "cls": "II", "tier": "convergent_25"}, {"rule": 19, "cls": "II", "tier": "active_11"}, {"rule": 23, "cls": "II", "tier": "async_broken_3"}, {"rule": 28, "cls": "II", "tier": "active_11"}, {"rule": 29, "cls": "II", "tier": "active_11"}, {"rule": 32, "cls": "I", "tier": "convergent_25"}, {"rule": 33, "cls": "II", "tier": "async_broken_3"}, {"rule": 36, "cls": "II", "tier": "convergent_25"}, {"rule": 40, "cls": "I", "tier": "convergent_25"}, {"rule": 44, "cls": "II", "tier": "convergent_25"}, {"rule": 50, "cls": "II", "tier": "active_11"}, {"rule": 51, "cls": "II", "tier": "active_11"}, {"rule": 72, "cls": "II", "tier": "convergent_25"}, {"rule": 73, "cls": "II", "tier": "active_11"}, {"rule": 76, "cls": "II", "tier": "convergent_25"}, {"rule": 77, "cls": "II", "tier": "convergent_25"}, {"rule": 78, "cls": "II", "tier": "convergent_25"}, {"rule": 94, "cls": "II", "tier": "active_11"}, {"rule": 104, "cls": "II", "tier": "convergent_25"}, {"rule": 108, "cls": "II", "tier": "active_11"}, {"rule": 128, "cls": "I", "tier": "convergent_25"}, {"rule": 132, "cls": "II", "tier": "convergent_25"}, {"rule": 136, "cls": "I", "tier": "convergent_25"}, {"rule": 140, "cls": "II", "tier": "convergent_25"}, {"rule": 156, "cls": "II", "tier": "active_11"}, {"rule": 160, "cls": "I", "tier": "convergent_25"}, {"rule": 164, "cls": "II", "tier": "convergent_25"}, {"rule": 168, "cls": "I", "tier": "convergent_25"}, {"rule": 172, "cls": "II", "tier": "convergent_25"}, {"rule": 178, "cls": "II", "tier": "async_broken_3"}, {"rule": 200, "cls": "II", "tier": "convergent_25"}, {"rule": 204, "cls": "II", "tier": "convergent_25"}, {"rule": 232, "cls": "II", "tier": "convergent_25"}];
+const PRESETS = [{"a": 73, "b": 32, "c": 33, "d": -1, "cls": "I+II+II", "tier": "A+B+C", "m_prev": 0.378, "m_cur": 0.895, "delta": 0.516, "cont": 0.0, "note": "h4 0.92\u21920.97", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 232, "c": 50, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.076, "m_cur": 0.473, "delta": 0.397, "cont": 0.667, "note": "h4 0.85\u21920.96", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 178, "c": 50, "d": -1, "cls": "II+II+II", "tier": "A+A+B", "m_prev": 0.109, "m_cur": 0.49, "delta": 0.381, "cont": 0.167, "note": "h4 0.83\u21920.94", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 160, "c": 51, "d": -1, "cls": "I+II+II", "tier": "A+A+C", "m_prev": 0.319, "m_cur": 0.698, "delta": 0.379, "cont": 0.0, "note": "h4 0.93\u21920.98", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 23, "c": 50, "d": -1, "cls": "II+II+II", "tier": "A+A+B", "m_prev": 0.083, "m_cur": 0.461, "delta": 0.378, "cont": 0.333, "note": "h4 0.78\u21920.91", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 164, "c": 50, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.091, "m_cur": 0.467, "delta": 0.377, "cont": 0.5, "note": "h4 0.87\u21920.94", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 33, "c": 50, "d": -1, "cls": "II+II+II", "tier": "A+A+B", "m_prev": 0.131, "m_cur": 0.507, "delta": 0.376, "cont": 0.333, "note": "h4 0.85\u21920.94", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 172, "c": 50, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.092, "m_cur": 0.465, "delta": 0.373, "cont": 0.5, "note": "h4 0.80\u21920.92", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 44, "c": 50, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.056, "m_cur": 0.427, "delta": 0.371, "cont": 0.667, "note": "h4 0.80\u21920.91", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 78, "c": 50, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.057, "m_cur": 0.428, "delta": 0.371, "cont": 0.5, "note": "h4 0.81\u21920.92", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 108, "c": 50, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.056, "m_cur": 0.424, "delta": 0.368, "cont": 0.667, "note": "h4 0.79\u21920.91", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 94, "c": 50, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.078, "m_cur": 0.439, "delta": 0.361, "cont": 0.5, "note": "h4 0.70\u21920.88", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 36, "c": 51, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.204, "m_cur": 0.565, "delta": 0.361, "cont": 0.0, "note": "h4 0.91\u21920.88", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 33, "c": 168, "d": -1, "cls": "I+II+II", "tier": "A+B+C", "m_prev": 0.131, "m_cur": 0.485, "delta": 0.354, "cont": 0.667, "note": "h4 0.85\u21920.93", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 160, "c": 50, "d": -1, "cls": "I+II+II", "tier": "A+A+C", "m_prev": 0.093, "m_cur": 0.443, "delta": 0.35, "cont": 0.5, "note": "h4 0.88\u21920.95", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 104, "c": 50, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.073, "m_cur": 0.422, "delta": 0.349, "cont": 0.667, "note": "h4 0.84\u21920.92", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 33, "c": 32, "d": -1, "cls": "I+II+II", "tier": "A+B+C", "m_prev": 0.556, "m_cur": 0.905, "delta": 0.348, "cont": 0.0, "note": "h4 0.96\u21920.97", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 40, "c": 50, "d": -1, "cls": "I+II+II", "tier": "A+A+C", "m_prev": 0.073, "m_cur": 0.416, "delta": 0.343, "cont": 0.667, "note": "h4 0.83\u21920.92", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 32, "c": 51, "d": -1, "cls": "I+II+II", "tier": "A+A+C", "m_prev": 0.378, "m_cur": 0.721, "delta": 0.343, "cont": 0.0, "note": "h4 0.92\u21920.96", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 51, "c": 50, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.093, "m_cur": 0.432, "delta": 0.339, "cont": 0.167, "note": "h4 0.90\u21920.97", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 168, "c": 50, "d": -1, "cls": "I+II+II", "tier": "A+A+C", "m_prev": 0.139, "m_cur": 0.476, "delta": 0.337, "cont": 0.5, "note": "h4 0.84\u21920.95", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 5, "c": 50, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.056, "m_cur": 0.383, "delta": 0.328, "cont": 0.167, "note": "h4 0.74\u21920.89", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 200, "c": 50, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.055, "m_cur": 0.381, "delta": 0.326, "cont": 0.167, "note": "h4 0.79\u21920.92", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 36, "c": 50, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.051, "m_cur": 0.376, "delta": 0.325, "cont": 0.667, "note": "h4 0.85\u21920.91", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 73, "c": 50, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.09, "m_cur": 0.414, "delta": 0.324, "cont": 0.0, "note": "h4 0.77\u21920.91", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 77, "c": 50, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.057, "m_cur": 0.381, "delta": 0.324, "cont": 0.333, "note": "h4 0.73\u21920.87", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 204, "c": 50, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.057, "m_cur": 0.379, "delta": 0.322, "cont": 0.333, "note": "h4 0.77\u21920.90", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 156, "c": 50, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.057, "m_cur": 0.377, "delta": 0.32, "cont": 0.0, "note": "h4 0.66\u21920.83", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 76, "c": 50, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.057, "m_cur": 0.373, "delta": 0.316, "cont": 0.333, "note": "h4 0.79\u21920.91", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 29, "c": 50, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.057, "m_cur": 0.371, "delta": 0.314, "cont": 0.0, "note": "h4 0.69\u21920.84", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 13, "c": 50, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.057, "m_cur": 0.369, "delta": 0.313, "cont": 0.167, "note": "h4 0.74\u21920.88", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 32, "c": 50, "d": -1, "cls": "I+II+II", "tier": "A+A+C", "m_prev": 0.049, "m_cur": 0.362, "delta": 0.312, "cont": 0.667, "note": "h4 0.85\u21920.90", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 19, "c": 50, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.089, "m_cur": 0.397, "delta": 0.308, "cont": 0.0, "note": "h4 0.85\u21920.95", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 28, "b": 132, "c": 50, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.055, "m_cur": 0.359, "delta": 0.304, "cont": 0.167, "note": "h4 0.80\u21920.92", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 104, "c": 51, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.298, "m_cur": 0.601, "delta": 0.303, "cont": 0.0, "note": "h4 0.90\u21920.96", "cat": "emergent", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 33, "c": 160, "d": -1, "cls": "I+II+II", "tier": "A+B+C", "m_prev": 0.556, "m_cur": 0.089, "delta": -0.468, "cont": 0.0, "note": "h4 0.96\u21920.92", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 33, "c": 23, "d": -1, "cls": "II+II+II", "tier": "A+B+B", "m_prev": 0.556, "m_cur": 0.09, "delta": -0.466, "cont": 0.0, "note": "h4 0.96\u21920.90", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 1, "c": 23, "d": -1, "cls": "II+II+II", "tier": "A+A+B", "m_prev": 0.542, "m_cur": 0.089, "delta": -0.453, "cont": 0.0, "note": "h4 0.96\u21920.89", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 1, "c": 51, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.542, "m_cur": 0.096, "delta": -0.446, "cont": 0.0, "note": "h4 0.96\u21920.90", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 33, "c": 168, "d": -1, "cls": "I+II+II", "tier": "A+B+C", "m_prev": 0.556, "m_cur": 0.129, "delta": -0.428, "cont": 0.0, "note": "h4 0.96\u21920.97", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 1, "c": 19, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.542, "m_cur": 0.12, "delta": -0.422, "cont": 0.0, "note": "h4 0.96\u21920.90", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 33, "c": 0, "d": -1, "cls": "I+II+II", "tier": "A+B+C", "m_prev": 0.556, "m_cur": 0.134, "delta": -0.422, "cont": 0.0, "note": "h4 0.96\u21920.88", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 33, "c": 51, "d": -1, "cls": "II+II+II", "tier": "A+A+B", "m_prev": 0.556, "m_cur": 0.139, "delta": -0.418, "cont": 0.0, "note": "h4 0.96\u21920.85", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 33, "c": 128, "d": -1, "cls": "I+II+II", "tier": "A+B+C", "m_prev": 0.556, "m_cur": 0.141, "delta": -0.416, "cont": 0.0, "note": "h4 0.96\u21920.88", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 1, "c": 108, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.542, "m_cur": 0.128, "delta": -0.414, "cont": 0.0, "note": "h4 0.96\u21920.88", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 33, "c": 172, "d": -1, "cls": "II+II+II", "tier": "A+B+C", "m_prev": 0.556, "m_cur": 0.144, "delta": -0.412, "cont": 0.0, "note": "h4 0.96\u21920.90", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 33, "c": 4, "d": -1, "cls": "II+II+II", "tier": "A+B+C", "m_prev": 0.556, "m_cur": 0.144, "delta": -0.412, "cont": 0.0, "note": "h4 0.96\u21920.90", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 33, "c": 19, "d": -1, "cls": "II+II+II", "tier": "A+A+B", "m_prev": 0.556, "m_cur": 0.148, "delta": -0.408, "cont": 0.0, "note": "h4 0.96\u21920.89", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 1, "c": 94, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.542, "m_cur": 0.137, "delta": -0.405, "cont": 0.0, "note": "h4 0.96\u21920.88", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 33, "c": 132, "d": -1, "cls": "II+II+II", "tier": "A+B+C", "m_prev": 0.556, "m_cur": 0.152, "delta": -0.404, "cont": 0.0, "note": "h4 0.96\u21920.90", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 50, "c": 23, "d": -1, "cls": "II+II+II", "tier": "A+A+B", "m_prev": 0.489, "m_cur": 0.086, "delta": -0.403, "cont": 0.0, "note": "h4 0.95\u21920.93", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 33, "c": 108, "d": -1, "cls": "II+II+II", "tier": "A+A+B", "m_prev": 0.556, "m_cur": 0.156, "delta": -0.401, "cont": 0.0, "note": "h4 0.96\u21920.91", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 1, "c": 29, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.542, "m_cur": 0.141, "delta": -0.401, "cont": 0.0, "note": "h4 0.96\u21920.90", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 33, "c": 232, "d": -1, "cls": "II+II+II", "tier": "A+B+C", "m_prev": 0.556, "m_cur": 0.157, "delta": -0.399, "cont": 0.0, "note": "h4 0.96\u21920.97", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 33, "c": 44, "d": -1, "cls": "II+II+II", "tier": "A+B+C", "m_prev": 0.556, "m_cur": 0.165, "delta": -0.391, "cont": 0.0, "note": "h4 0.96\u21920.88", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 50, "c": 0, "d": -1, "cls": "I+II+II", "tier": "A+A+C", "m_prev": 0.489, "m_cur": 0.1, "delta": -0.389, "cont": 0.0, "note": "h4 0.95\u21920.94", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 50, "c": 128, "d": -1, "cls": "I+II+II", "tier": "A+A+C", "m_prev": 0.489, "m_cur": 0.104, "delta": -0.385, "cont": 0.0, "note": "h4 0.95\u21920.95", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 50, "c": 164, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.489, "m_cur": 0.105, "delta": -0.384, "cont": 0.0, "note": "h4 0.95\u21920.92", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 50, "c": 4, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.489, "m_cur": 0.106, "delta": -0.383, "cont": 0.0, "note": "h4 0.95\u21920.94", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 50, "c": 132, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.489, "m_cur": 0.115, "delta": -0.374, "cont": 0.0, "note": "h4 0.95\u21920.95", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 1, "c": 44, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.542, "m_cur": 0.175, "delta": -0.367, "cont": 0.0, "note": "h4 0.96\u21920.90", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 1, "c": 172, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.542, "m_cur": 0.176, "delta": -0.367, "cont": 0.0, "note": "h4 0.96\u21920.91", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 1, "c": 50, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.542, "m_cur": 0.177, "delta": -0.365, "cont": 0.0, "note": "h4 0.96\u21920.96", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 33, "c": 29, "d": -1, "cls": "II+II+II", "tier": "A+A+B", "m_prev": 0.556, "m_cur": 0.198, "delta": -0.358, "cont": 0.0, "note": "h4 0.96\u21920.95", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 5, "c": 23, "d": -1, "cls": "II+II+II", "tier": "A+A+B", "m_prev": 0.412, "m_cur": 0.06, "delta": -0.351, "cont": 0.0, "note": "h4 0.95\u21920.85", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 5, "c": 51, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.412, "m_cur": 0.063, "delta": -0.349, "cont": 0.0, "note": "h4 0.95\u21920.92", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 50, "c": 36, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.489, "m_cur": 0.144, "delta": -0.344, "cont": 0.0, "note": "h4 0.95\u21920.98", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 19, "c": 156, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.4, "m_cur": 0.059, "delta": -0.341, "cont": 0.0, "note": "h4 0.95\u21920.86", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 1, "c": 156, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.542, "m_cur": 0.205, "delta": -0.337, "cont": 0.0, "note": "h4 0.96\u21920.90", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 5, "c": 19, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.412, "m_cur": 0.076, "delta": -0.335, "cont": 0.0, "note": "h4 0.95\u21920.91", "cat": "quenched", "layout": "d8_nested", "stage": "ternary", "view": "single"}, {"a": 73, "b": 13, "c": 1, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.398, "m_cur": 0.402, "delta": 0.004, "cont": 0.333, "note": "bin AB=1.00, AC=1.00, w=19.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 5, "c": 1, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.412, "m_cur": 0.403, "delta": -0.009, "cont": 0.5, "note": "bin AB=1.00, AC=1.00, w=14.8", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 13, "c": 78, "d": -1, "cls": "II+II+II", "tier": "A+C+C", "m_prev": 0.398, "m_cur": 0.395, "delta": -0.004, "cont": 0.5, "note": "bin AB=1.00, AC=0.91, w=17.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 13, "c": 77, "d": -1, "cls": "II+II+II", "tier": "A+C+C", "m_prev": 0.398, "m_cur": 0.395, "delta": -0.004, "cont": 0.5, "note": "bin AB=1.00, AC=1.00, w=18.5", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 13, "c": 140, "d": -1, "cls": "II+II+II", "tier": "A+C+C", "m_prev": 0.398, "m_cur": 0.398, "delta": -0.001, "cont": 0.5, "note": "bin AB=1.00, AC=0.92, w=16.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 13, "c": 136, "d": -1, "cls": "I+II+II", "tier": "A+C+C", "m_prev": 0.398, "m_cur": 0.398, "delta": -0.001, "cont": 0.5, "note": "bin AB=1.00, AC=0.92, w=16.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 13, "c": 200, "d": -1, "cls": "II+II+II", "tier": "A+C+C", "m_prev": 0.398, "m_cur": 0.398, "delta": -0.001, "cont": 0.5, "note": "bin AB=1.00, AC=0.91, w=16.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 13, "c": 72, "d": -1, "cls": "II+II+II", "tier": "A+C+C", "m_prev": 0.398, "m_cur": 0.398, "delta": -0.001, "cont": 0.5, "note": "bin AB=1.00, AC=0.91, w=16.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 13, "c": 76, "d": -1, "cls": "II+II+II", "tier": "A+C+C", "m_prev": 0.398, "m_cur": 0.398, "delta": -0.001, "cont": 0.5, "note": "bin AB=1.00, AC=0.91, w=16.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 13, "c": 12, "d": -1, "cls": "II+II+II", "tier": "A+C+C", "m_prev": 0.398, "m_cur": 0.398, "delta": -0.001, "cont": 0.5, "note": "bin AB=1.00, AC=0.92, w=16.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 13, "c": 5, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.398, "m_cur": 0.398, "delta": -0.0, "cont": 0.5, "note": "bin AB=1.00, AC=1.00, w=16.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 13, "c": 204, "d": -1, "cls": "II+II+II", "tier": "A+C+C", "m_prev": 0.398, "m_cur": 0.398, "delta": -0.001, "cont": 0.5, "note": "bin AB=1.00, AC=0.91, w=16.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 13, "c": 8, "d": -1, "cls": "I+II+II", "tier": "A+C+C", "m_prev": 0.398, "m_cur": 0.398, "delta": -0.001, "cont": 0.5, "note": "bin AB=1.00, AC=0.92, w=16.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 1, "c": 5, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.422, "m_cur": 0.409, "delta": -0.013, "cont": 0.6, "note": "bin AB=1.00, AC=1.00, w=13.2", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 1, "c": 77, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.422, "m_cur": 0.406, "delta": -0.016, "cont": 0.667, "note": "bin AB=1.00, AC=1.00, w=13.7", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 1, "c": 13, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.422, "m_cur": 0.406, "delta": -0.016, "cont": 0.667, "note": "bin AB=1.00, AC=1.00, w=13.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 13, "c": 29, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.398, "m_cur": 0.395, "delta": -0.003, "cont": 0.667, "note": "bin AB=1.00, AC=0.92, w=14.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 13, "c": 28, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.398, "m_cur": 0.396, "delta": -0.002, "cont": 0.667, "note": "bin AB=1.00, AC=0.93, w=12.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 13, "c": 94, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.398, "m_cur": 0.395, "delta": -0.003, "cont": 0.667, "note": "bin AB=1.00, AC=0.92, w=13.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 5, "c": 140, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.412, "m_cur": 0.398, "delta": -0.014, "cont": 0.667, "note": "bin AB=1.00, AC=0.92, w=12.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 5, "c": 8, "d": -1, "cls": "I+II+II", "tier": "A+A+C", "m_prev": 0.412, "m_cur": 0.398, "delta": -0.014, "cont": 0.667, "note": "bin AB=1.00, AC=0.92, w=11.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 5, "c": 12, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.412, "m_cur": 0.398, "delta": -0.014, "cont": 0.667, "note": "bin AB=1.00, AC=0.92, w=11.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 5, "c": 136, "d": -1, "cls": "I+II+II", "tier": "A+A+C", "m_prev": 0.412, "m_cur": 0.398, "delta": -0.014, "cont": 0.667, "note": "bin AB=1.00, AC=0.92, w=11.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 5, "c": 13, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.412, "m_cur": 0.395, "delta": -0.016, "cont": 0.667, "note": "bin AB=1.00, AC=1.00, w=13.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 5, "c": 72, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.412, "m_cur": 0.398, "delta": -0.014, "cont": 0.667, "note": "bin AB=1.00, AC=0.91, w=11.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 5, "c": 76, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.412, "m_cur": 0.398, "delta": -0.014, "cont": 0.667, "note": "bin AB=1.00, AC=0.91, w=11.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 5, "c": 78, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.412, "m_cur": 0.395, "delta": -0.017, "cont": 0.667, "note": "bin AB=1.00, AC=0.91, w=11.7", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 5, "c": 77, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.412, "m_cur": 0.395, "delta": -0.016, "cont": 0.667, "note": "bin AB=1.00, AC=1.00, w=13.7", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 1, "c": 178, "d": -1, "cls": "II+II+II", "tier": "A+A+B", "m_prev": 0.422, "m_cur": 0.398, "delta": -0.024, "cont": 0.667, "note": "bin AB=1.00, AC=0.94, w=11.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 13, "c": 178, "d": -1, "cls": "II+II+II", "tier": "A+B+C", "m_prev": 0.398, "m_cur": 0.398, "delta": -0.001, "cont": 0.667, "note": "bin AB=1.00, AC=0.94, w=10.8", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 5, "c": 200, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.412, "m_cur": 0.398, "delta": -0.014, "cont": 0.667, "note": "bin AB=1.00, AC=0.91, w=11.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 5, "c": 178, "d": -1, "cls": "II+II+II", "tier": "A+A+B", "m_prev": 0.412, "m_cur": 0.408, "delta": -0.003, "cont": 0.667, "note": "bin AB=1.00, AC=0.94, w=12.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 13, "c": 156, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.398, "m_cur": 0.396, "delta": -0.003, "cont": 0.667, "note": "bin AB=1.00, AC=0.93, w=11.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 5, "c": 204, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.412, "m_cur": 0.398, "delta": -0.014, "cont": 0.667, "note": "bin AB=1.00, AC=0.91, w=12.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 5, "c": 44, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.412, "m_cur": 0.414, "delta": 0.002, "cont": 0.75, "note": "bin AB=1.00, AC=0.93, w=10.5", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 5, "c": 108, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.412, "m_cur": 0.401, "delta": -0.01, "cont": 0.75, "note": "bin AB=1.00, AC=0.92, w=10.8", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 5, "c": 104, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.412, "m_cur": 0.401, "delta": -0.011, "cont": 0.75, "note": "bin AB=1.00, AC=0.92, w=10.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 1, "c": 204, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.422, "m_cur": 0.398, "delta": -0.024, "cont": 0.75, "note": "bin AB=1.00, AC=0.91, w=9.2", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 1, "c": 200, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.422, "m_cur": 0.398, "delta": -0.024, "cont": 0.75, "note": "bin AB=1.00, AC=0.91, w=8.8", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 1, "c": 172, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.422, "m_cur": 0.393, "delta": -0.029, "cont": 0.75, "note": "bin AB=1.00, AC=0.93, w=11.0", "cat": "synergy", "layout": "m1_adj", "stage": "ternary", "view": "single"}, {"a": 73, "b": 50, "c": 72, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.482, "m_cur": 0.225, "delta": 0.257, "cont": 0.833, "note": "ACB cont=0.0 (|\u0394cont|=0.83)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 73, "b": 33, "c": 72, "d": -1, "cls": "II+II+II", "tier": "A+B+C", "m_prev": 0.388, "m_cur": 0.158, "delta": 0.229, "cont": 0.0, "note": "ACB cont=0.0 (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 73, "b": 29, "c": 50, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.221, "m_cur": 0.448, "delta": 0.227, "cont": 0.0, "note": "ACB cont=0.0 (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 94, "b": 33, "c": 36, "d": -1, "cls": "II+II+II", "tier": "A+B+C", "m_prev": 0.376, "m_cur": 0.161, "delta": 0.215, "cont": 0.0, "note": "ACB cont=0.0 (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 94, "b": 33, "c": 44, "d": -1, "cls": "II+II+II", "tier": "A+B+C", "m_prev": 0.434, "m_cur": 0.222, "delta": 0.212, "cont": 0.5, "note": "ACB cont=0.0 (|\u0394cont|=0.50)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 73, "b": 33, "c": 76, "d": -1, "cls": "II+II+II", "tier": "A+B+C", "m_prev": 0.401, "m_cur": 0.19, "delta": 0.211, "cont": 0.0, "note": "ACB cont=0.0 (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 73, "b": 72, "c": 77, "d": -1, "cls": "II+II+II", "tier": "A+C+C", "m_prev": 0.313, "m_cur": 0.112, "delta": 0.201, "cont": 1.0, "note": "ACB cont=0.0 (|\u0394cont|=1.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 73, "b": 72, "c": 178, "d": -1, "cls": "II+II+II", "tier": "A+B+C", "m_prev": 0.242, "m_cur": 0.441, "delta": 0.199, "cont": 0.0, "note": "ACB cont=0.5 (|\u0394cont|=0.50)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 73, "b": 50, "c": 108, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.356, "m_cur": 0.157, "delta": 0.198, "cont": 0.0, "note": "ACB cont=0.0 (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 73, "b": 77, "c": 200, "d": -1, "cls": "II+II+II", "tier": "A+C+C", "m_prev": 0.1, "m_cur": 0.297, "delta": 0.198, "cont": 0.0, "note": "ACB cont=1.0 (|\u0394cont|=1.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 73, "b": 50, "c": 76, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.483, "m_cur": 0.294, "delta": 0.189, "cont": 0.833, "note": "ACB cont=0.0 (|\u0394cont|=0.83)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 8, "b": 1, "c": 5, "d": -1, "cls": "I+II+II", "tier": "A+A+C", "m_prev": 0.219, "m_cur": 0.031, "delta": 0.188, "cont": 1.0, "note": "ACB cont=1.0 (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 8, "b": 1, "c": 13, "d": -1, "cls": "I+II+II", "tier": "A+C+C", "m_prev": 0.219, "m_cur": 0.031, "delta": 0.188, "cont": 1.0, "note": "ACB cont=1.0 (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 8, "b": 1, "c": 23, "d": -1, "cls": "I+II+II", "tier": "A+B+C", "m_prev": 0.219, "m_cur": 0.031, "delta": 0.188, "cont": 1.0, "note": "ACB cont=1.0 (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 8, "b": 1, "c": 29, "d": -1, "cls": "I+II+II", "tier": "A+A+C", "m_prev": 0.219, "m_cur": 0.031, "delta": 0.188, "cont": 1.0, "note": "ACB cont=1.0 (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 8, "b": 0, "c": 1, "d": -1, "cls": "I+I+II", "tier": "A+C+C", "m_prev": 0.031, "m_cur": 0.218, "delta": 0.188, "cont": 1.0, "note": "ACB cont=None (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 8, "b": 1, "c": 32, "d": -1, "cls": "I+I+II", "tier": "A+C+C", "m_prev": 0.218, "m_cur": 0.031, "delta": 0.188, "cont": null, "note": "ACB cont=1.0 (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 8, "b": 1, "c": 40, "d": -1, "cls": "I+I+II", "tier": "A+C+C", "m_prev": 0.218, "m_cur": 0.031, "delta": 0.188, "cont": null, "note": "ACB cont=1.0 (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 8, "b": 1, "c": 50, "d": -1, "cls": "I+II+II", "tier": "A+A+C", "m_prev": 0.218, "m_cur": 0.031, "delta": 0.188, "cont": null, "note": "ACB cont=1.0 (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 8, "b": 1, "c": 128, "d": -1, "cls": "I+I+II", "tier": "A+C+C", "m_prev": 0.218, "m_cur": 0.031, "delta": 0.188, "cont": null, "note": "ACB cont=1.0 (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 8, "b": 1, "c": 136, "d": -1, "cls": "I+I+II", "tier": "A+C+C", "m_prev": 0.218, "m_cur": 0.031, "delta": 0.188, "cont": null, "note": "ACB cont=1.0 (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 8, "b": 1, "c": 160, "d": -1, "cls": "I+I+II", "tier": "A+C+C", "m_prev": 0.218, "m_cur": 0.031, "delta": 0.188, "cont": null, "note": "ACB cont=1.0 (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 8, "b": 1, "c": 168, "d": -1, "cls": "I+I+II", "tier": "A+C+C", "m_prev": 0.218, "m_cur": 0.031, "delta": 0.188, "cont": null, "note": "ACB cont=1.0 (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 8, "b": 1, "c": 178, "d": -1, "cls": "I+II+II", "tier": "A+B+C", "m_prev": 0.218, "m_cur": 0.031, "delta": 0.188, "cont": null, "note": "ACB cont=1.0 (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 128, "b": 5, "c": 73, "d": -1, "cls": "I+II+II", "tier": "A+A+C", "m_prev": 0.031, "m_cur": 0.218, "delta": 0.187, "cont": 1.0, "note": "ACB cont=1.0 (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 128, "b": 13, "c": 73, "d": -1, "cls": "I+II+II", "tier": "A+C+C", "m_prev": 0.031, "m_cur": 0.218, "delta": 0.187, "cont": 1.0, "note": "ACB cont=1.0 (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 128, "b": 23, "c": 73, "d": -1, "cls": "I+II+II", "tier": "A+B+C", "m_prev": 0.031, "m_cur": 0.218, "delta": 0.187, "cont": 1.0, "note": "ACB cont=1.0 (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 128, "b": 29, "c": 73, "d": -1, "cls": "I+II+II", "tier": "A+A+C", "m_prev": 0.031, "m_cur": 0.218, "delta": 0.187, "cont": 1.0, "note": "ACB cont=1.0 (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 128, "b": 73, "c": 77, "d": -1, "cls": "I+II+II", "tier": "A+C+C", "m_prev": 0.218, "m_cur": 0.031, "delta": 0.187, "cont": 1.0, "note": "ACB cont=1.0 (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 128, "b": 0, "c": 73, "d": -1, "cls": "I+I+II", "tier": "A+C+C", "m_prev": 0.031, "m_cur": 0.217, "delta": 0.186, "cont": 1.0, "note": "ACB cont=None (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 128, "b": 8, "c": 73, "d": -1, "cls": "I+I+II", "tier": "A+C+C", "m_prev": 0.031, "m_cur": 0.217, "delta": 0.186, "cont": 1.0, "note": "ACB cont=None (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 128, "b": 32, "c": 73, "d": -1, "cls": "I+I+II", "tier": "A+C+C", "m_prev": 0.031, "m_cur": 0.217, "delta": 0.186, "cont": 1.0, "note": "ACB cont=None (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 128, "b": 40, "c": 73, "d": -1, "cls": "I+I+II", "tier": "A+C+C", "m_prev": 0.031, "m_cur": 0.217, "delta": 0.186, "cont": 1.0, "note": "ACB cont=None (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 128, "b": 50, "c": 73, "d": -1, "cls": "I+II+II", "tier": "A+A+C", "m_prev": 0.031, "m_cur": 0.217, "delta": 0.186, "cont": 1.0, "note": "ACB cont=None (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 128, "b": 72, "c": 73, "d": -1, "cls": "I+II+II", "tier": "A+C+C", "m_prev": 0.031, "m_cur": 0.217, "delta": 0.186, "cont": 1.0, "note": "ACB cont=None (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 128, "b": 73, "c": 104, "d": -1, "cls": "I+II+II", "tier": "A+C+C", "m_prev": 0.217, "m_cur": 0.031, "delta": 0.186, "cont": null, "note": "ACB cont=1.0 (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 128, "b": 73, "c": 136, "d": -1, "cls": "I+I+II", "tier": "A+C+C", "m_prev": 0.217, "m_cur": 0.031, "delta": 0.186, "cont": null, "note": "ACB cont=1.0 (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 128, "b": 73, "c": 160, "d": -1, "cls": "I+I+II", "tier": "A+C+C", "m_prev": 0.217, "m_cur": 0.031, "delta": 0.186, "cont": null, "note": "ACB cont=1.0 (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 128, "b": 73, "c": 168, "d": -1, "cls": "I+I+II", "tier": "A+C+C", "m_prev": 0.217, "m_cur": 0.031, "delta": 0.186, "cont": null, "note": "ACB cont=1.0 (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 128, "b": 73, "c": 178, "d": -1, "cls": "I+II+II", "tier": "A+B+C", "m_prev": 0.217, "m_cur": 0.031, "delta": 0.186, "cont": null, "note": "ACB cont=1.0 (|\u0394cont|=0.00)", "cat": "hysteresis", "layout": "d8_nested", "stage": "ternary", "view": "compare"}, {"a": 94, "b": 78, "c": 160, "d": -1, "cls": "I+II+II", "tier": "A+C+C", "m_prev": 0.087, "m_cur": 0.134, "delta": 0.047, "cont": 1.0, "note": "|\u0394cont|=0.00", "cat": "chiral", "layout": "m1_adj", "stage": "ternary", "view": "compare"}, {"a": 94, "b": 78, "c": 164, "d": -1, "cls": "II+II+II", "tier": "A+C+C", "m_prev": 0.087, "m_cur": 0.134, "delta": 0.047, "cont": 1.0, "note": "|\u0394cont|=0.00", "cat": "chiral", "layout": "m1_adj", "stage": "ternary", "view": "compare"}, {"a": 73, "b": 23, "c": 33, "d": -1, "cls": "II+II+II", "tier": "A+B+B", "m_prev": 0.369, "m_cur": 0.413, "delta": 0.045, "cont": 0.8, "note": "|\u0394cont|=0.20", "cat": "chiral", "layout": "m1_adj", "stage": "ternary", "view": "compare"}, {"a": 94, "b": 23, "c": 168, "d": -1, "cls": "I+II+II", "tier": "A+B+C", "m_prev": 0.134, "m_cur": 0.09, "delta": 0.044, "cont": 1.0, "note": "|\u0394cont|=0.00", "cat": "chiral", "layout": "m1_adj", "stage": "ternary", "view": "compare"}, {"a": 94, "b": 44, "c": 50, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.087, "m_cur": 0.131, "delta": 0.044, "cont": 1.0, "note": "|\u0394cont|=0.00", "cat": "chiral", "layout": "m1_adj", "stage": "ternary", "view": "compare"}, {"a": 94, "b": 40, "c": 50, "d": -1, "cls": "I+II+II", "tier": "A+A+C", "m_prev": 0.087, "m_cur": 0.131, "delta": 0.044, "cont": 1.0, "note": "|\u0394cont|=0.00", "cat": "chiral", "layout": "m1_adj", "stage": "ternary", "view": "compare"}, {"a": 73, "b": 108, "c": 128, "d": -1, "cls": "I+II+II", "tier": "A+A+C", "m_prev": 0.371, "m_cur": 0.414, "delta": 0.044, "cont": 1.0, "note": "|\u0394cont|=0.00", "cat": "chiral", "layout": "m1_adj", "stage": "ternary", "view": "compare"}, {"a": 73, "b": 108, "c": 132, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.371, "m_cur": 0.414, "delta": 0.044, "cont": 1.0, "note": "|\u0394cont|=0.00", "cat": "chiral", "layout": "m1_adj", "stage": "ternary", "view": "compare"}, {"a": 73, "b": 0, "c": 108, "d": -1, "cls": "I+II+II", "tier": "A+A+C", "m_prev": 0.414, "m_cur": 0.371, "delta": 0.044, "cont": 1.0, "note": "|\u0394cont|=0.00", "cat": "chiral", "layout": "m1_adj", "stage": "ternary", "view": "compare"}, {"a": 73, "b": 4, "c": 108, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.414, "m_cur": 0.371, "delta": 0.044, "cont": 1.0, "note": "|\u0394cont|=0.00", "cat": "chiral", "layout": "m1_adj", "stage": "ternary", "view": "compare"}, {"a": 73, "b": 8, "c": 108, "d": -1, "cls": "I+II+II", "tier": "A+A+C", "m_prev": 0.414, "m_cur": 0.371, "delta": 0.044, "cont": 1.0, "note": "|\u0394cont|=0.00", "cat": "chiral", "layout": "m1_adj", "stage": "ternary", "view": "compare"}, {"a": 73, "b": 108, "c": 136, "d": -1, "cls": "I+II+II", "tier": "A+A+C", "m_prev": 0.371, "m_cur": 0.414, "delta": 0.044, "cont": 1.0, "note": "|\u0394cont|=0.00", "cat": "chiral", "layout": "m1_adj", "stage": "ternary", "view": "compare"}, {"a": 73, "b": 50, "c": 77, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.416, "m_cur": 0.373, "delta": 0.043, "cont": 1.0, "note": "|\u0394cont|=0.00", "cat": "chiral", "layout": "m1_adj", "stage": "ternary", "view": "compare"}, {"a": 94, "b": 78, "c": 168, "d": -1, "cls": "I+II+II", "tier": "A+C+C", "m_prev": 0.087, "m_cur": 0.129, "delta": 0.041, "cont": 1.0, "note": "|\u0394cont|=0.00", "cat": "chiral", "layout": "m1_adj", "stage": "ternary", "view": "compare"}, {"a": 73, "b": 28, "c": 50, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.375, "m_cur": 0.416, "delta": 0.041, "cont": 1.0, "note": "|\u0394cont|=0.00", "cat": "chiral", "layout": "m1_adj", "stage": "ternary", "view": "compare"}, {"a": 73, "b": 50, "c": 156, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.415, "m_cur": 0.375, "delta": 0.04, "cont": 1.0, "note": "|\u0394cont|=0.00", "cat": "chiral", "layout": "m1_adj", "stage": "ternary", "view": "compare"}, {"a": 73, "b": 0, "c": 23, "d": -1, "cls": "I+II+II", "tier": "A+B+C", "m_prev": 0.397, "m_cur": 0.358, "delta": 0.039, "cont": 1.0, "note": "|\u0394cont|=0.00", "cat": "chiral", "layout": "m1_adj", "stage": "ternary", "view": "compare"}, {"a": 73, "b": 4, "c": 23, "d": -1, "cls": "II+II+II", "tier": "A+B+C", "m_prev": 0.397, "m_cur": 0.358, "delta": 0.039, "cont": 1.0, "note": "|\u0394cont|=0.00", "cat": "chiral", "layout": "m1_adj", "stage": "ternary", "view": "compare"}, {"a": 73, "b": 8, "c": 23, "d": -1, "cls": "I+II+II", "tier": "A+B+C", "m_prev": 0.397, "m_cur": 0.358, "delta": 0.039, "cont": 1.0, "note": "|\u0394cont|=0.00", "cat": "chiral", "layout": "m1_adj", "stage": "ternary", "view": "compare"}, {"a": 73, "b": 23, "c": 128, "d": -1, "cls": "I+II+II", "tier": "A+B+C", "m_prev": 0.358, "m_cur": 0.397, "delta": 0.039, "cont": null, "note": "|\u0394cont|=0.00", "cat": "chiral", "layout": "m1_adj", "stage": "ternary", "view": "compare"}, {"a": 73, "b": 23, "c": 132, "d": -1, "cls": "II+II+II", "tier": "A+B+C", "m_prev": 0.358, "m_cur": 0.397, "delta": 0.039, "cont": null, "note": "|\u0394cont|=0.00", "cat": "chiral", "layout": "m1_adj", "stage": "ternary", "view": "compare"}, {"a": 73, "b": 23, "c": 136, "d": -1, "cls": "I+II+II", "tier": "A+B+C", "m_prev": 0.358, "m_cur": 0.397, "delta": 0.039, "cont": null, "note": "|\u0394cont|=0.00", "cat": "chiral", "layout": "m1_adj", "stage": "ternary", "view": "compare"}, {"a": 94, "b": 33, "c": 108, "d": -1, "cls": "II+II+II", "tier": "A+A+B", "m_prev": 0.086, "m_cur": 0.125, "delta": 0.039, "cont": 1.0, "note": "|\u0394cont|=0.00", "cat": "chiral", "layout": "m1_adj", "stage": "ternary", "view": "compare"}, {"a": 73, "b": 44, "c": 128, "d": -1, "cls": "I+II+II", "tier": "A+C+C", "m_prev": 0.375, "m_cur": 0.414, "delta": 0.039, "cont": 1.0, "note": "|\u0394cont|=0.00", "cat": "chiral", "layout": "m1_adj", "stage": "ternary", "view": "compare"}, {"a": 73, "b": 44, "c": 132, "d": -1, "cls": "II+II+II", "tier": "A+C+C", "m_prev": 0.375, "m_cur": 0.414, "delta": 0.039, "cont": 1.0, "note": "|\u0394cont|=0.00", "cat": "chiral", "layout": "m1_adj", "stage": "ternary", "view": "compare"}, {"a": 73, "b": 33, "c": 19, "d": 160, "cls": "I+II+II+II", "tier": "A+A+B+C", "m_prev": 0.155, "m_cur": 0.922, "delta": 0.767, "cont": 0.0, "note": "from top_quenched", "cat": "q_emergent", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 51, "d": 104, "cls": "II+II+II+II", "tier": "A+A+B+C", "m_prev": 0.132, "m_cur": 0.88, "delta": 0.748, "cont": 0.0, "note": "from top_quenched", "cat": "q_emergent", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 51, "d": 40, "cls": "I+II+II+II", "tier": "A+A+B+C", "m_prev": 0.132, "m_cur": 0.866, "delta": 0.734, "cont": 0.0, "note": "from top_quenched", "cat": "q_emergent", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 51, "d": 168, "cls": "I+II+II+II", "tier": "A+A+B+C", "m_prev": 0.132, "m_cur": 0.862, "delta": 0.73, "cont": 0.0, "note": "from top_quenched", "cat": "q_emergent", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 51, "d": 160, "cls": "I+II+II+II", "tier": "A+A+B+C", "m_prev": 0.132, "m_cur": 0.822, "delta": 0.69, "cont": 0.0, "note": "from top_quenched", "cat": "q_emergent", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 160, "d": 178, "cls": "I+II+II+II", "tier": "A+B+B+C", "m_prev": 0.162, "m_cur": 0.847, "delta": 0.685, "cont": 0.0, "note": "from top_quenched", "cat": "q_emergent", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 160, "d": 104, "cls": "I+II+II+II", "tier": "A+B+C+C", "m_prev": 0.162, "m_cur": 0.827, "delta": 0.665, "cont": 0.0, "note": "from top_quenched", "cat": "q_emergent", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 160, "d": 232, "cls": "I+II+II+II", "tier": "A+B+C+C", "m_prev": 0.162, "m_cur": 0.82, "delta": 0.658, "cont": 0.0, "note": "from top_quenched", "cat": "q_emergent", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 19, "d": 168, "cls": "I+II+II+II", "tier": "A+A+B+C", "m_prev": 0.155, "m_cur": 0.774, "delta": 0.62, "cont": 0.0, "note": "from top_quenched", "cat": "q_emergent", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 160, "d": 40, "cls": "I+I+II+II", "tier": "A+B+C+C", "m_prev": 0.162, "m_cur": 0.781, "delta": 0.62, "cont": 0.0, "note": "from top_quenched", "cat": "q_emergent", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 160, "d": 168, "cls": "I+I+II+II", "tier": "A+B+C+C", "m_prev": 0.162, "m_cur": 0.78, "delta": 0.618, "cont": 0.0, "note": "from top_quenched", "cat": "q_emergent", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 160, "d": 32, "cls": "I+I+II+II", "tier": "A+B+C+C", "m_prev": 0.162, "m_cur": 0.778, "delta": 0.617, "cont": 0.0, "note": "from top_quenched", "cat": "q_emergent", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 19, "d": 104, "cls": "II+II+II+II", "tier": "A+A+B+C", "m_prev": 0.155, "m_cur": 0.767, "delta": 0.612, "cont": 0.0, "note": "from top_quenched", "cat": "q_emergent", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 19, "d": 40, "cls": "I+II+II+II", "tier": "A+A+B+C", "m_prev": 0.155, "m_cur": 0.733, "delta": 0.578, "cont": 0.0, "note": "from top_quenched", "cat": "q_emergent", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 160, "d": 50, "cls": "I+II+II+II", "tier": "A+A+B+C", "m_prev": 0.162, "m_cur": 0.716, "delta": 0.555, "cont": 0.0, "note": "from top_quenched", "cat": "q_emergent", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 156, "d": 178, "cls": "II+II+II+II", "tier": "A+A+B+B", "m_prev": 0.186, "m_cur": 0.687, "delta": 0.501, "cont": 0.0, "note": "from top_quenched", "cat": "q_emergent", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 29, "d": 50, "cls": "II+II+II+II", "tier": "A+A+A+B", "m_prev": 0.179, "m_cur": 0.68, "delta": 0.501, "cont": 0.0, "note": "from top_quenched", "cat": "q_emergent", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 156, "d": 50, "cls": "II+II+II+II", "tier": "A+A+A+B", "m_prev": 0.186, "m_cur": 0.686, "delta": 0.5, "cont": 0.0, "note": "from top_quenched", "cat": "q_emergent", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 29, "d": 178, "cls": "II+II+II+II", "tier": "A+A+B+B", "m_prev": 0.179, "m_cur": 0.662, "delta": 0.484, "cont": 0.0, "note": "from top_quenched", "cat": "q_emergent", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 1, "c": 50, "d": 23, "cls": "II+II+II+II", "tier": "A+A+A+B", "m_prev": 0.147, "m_cur": 0.599, "delta": 0.451, "cont": 0.0, "note": "from top_quenched", "cat": "q_emergent", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 51, "d": 32, "cls": "I+II+II+II", "tier": "A+A+B+C", "m_prev": 0.132, "m_cur": 0.576, "delta": 0.444, "cont": 0.0, "note": "from top_quenched", "cat": "q_emergent", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 1, "c": 50, "d": 12, "cls": "II+II+II+II", "tier": "A+A+A+C", "m_prev": 0.147, "m_cur": 0.583, "delta": 0.436, "cont": 0.0, "note": "from top_quenched", "cat": "q_emergent", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 1, "c": 50, "d": 140, "cls": "II+II+II+II", "tier": "A+A+A+C", "m_prev": 0.147, "m_cur": 0.581, "delta": 0.434, "cont": 0.0, "note": "from top_quenched", "cat": "q_emergent", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 1, "c": 50, "d": 4, "cls": "II+II+II+II", "tier": "A+A+A+C", "m_prev": 0.147, "m_cur": 0.572, "delta": 0.424, "cont": 0.0, "note": "from top_quenched", "cat": "q_emergent", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 94, "b": 160, "c": 108, "d": 172, "cls": "I+II+II+II", "tier": "A+A+C+C", "m_prev": 0.075, "m_cur": 0.495, "delta": 0.42, "cont": 0.0, "note": "from robust_survivor", "cat": "q_emergent", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 32, "c": 33, "d": 29, "cls": "I+II+II+II", "tier": "A+A+B+C", "m_prev": 0.891, "m_cur": 0.106, "delta": -0.784, "cont": 0.0, "note": "from top_emergent", "cat": "q_quenched", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 32, "c": 33, "d": 94, "cls": "I+II+II+II", "tier": "A+A+B+C", "m_prev": 0.891, "m_cur": 0.108, "delta": -0.783, "cont": 0.0, "note": "from top_emergent", "cat": "q_quenched", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 32, "d": 156, "cls": "I+II+II+II", "tier": "A+A+B+C", "m_prev": 0.899, "m_cur": 0.118, "delta": -0.781, "cont": 0.0, "note": "from top_emergent", "cat": "q_quenched", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 32, "d": 94, "cls": "I+II+II+II", "tier": "A+A+B+C", "m_prev": 0.899, "m_cur": 0.12, "delta": -0.779, "cont": 0.0, "note": "from top_emergent", "cat": "q_quenched", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 32, "d": 78, "cls": "I+II+II+II", "tier": "A+B+C+C", "m_prev": 0.899, "m_cur": 0.122, "delta": -0.778, "cont": 0.0, "note": "from top_emergent", "cat": "q_quenched", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 32, "c": 33, "d": 108, "cls": "I+II+II+II", "tier": "A+A+B+C", "m_prev": 0.891, "m_cur": 0.116, "delta": -0.775, "cont": 0.0, "note": "from top_emergent", "cat": "q_quenched", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 32, "d": 29, "cls": "I+II+II+II", "tier": "A+A+B+C", "m_prev": 0.899, "m_cur": 0.125, "delta": -0.775, "cont": 0.0, "note": "from top_emergent", "cat": "q_quenched", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 32, "c": 33, "d": 44, "cls": "I+II+II+II", "tier": "A+B+C+C", "m_prev": 0.891, "m_cur": 0.116, "delta": -0.774, "cont": 0.0, "note": "from top_emergent", "cat": "q_quenched", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 32, "c": 33, "d": 172, "cls": "I+II+II+II", "tier": "A+B+C+C", "m_prev": 0.891, "m_cur": 0.117, "delta": -0.774, "cont": 0.0, "note": "from top_emergent", "cat": "q_quenched", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 32, "c": 33, "d": 78, "cls": "I+II+II+II", "tier": "A+B+C+C", "m_prev": 0.891, "m_cur": 0.117, "delta": -0.774, "cont": 0.0, "note": "from top_emergent", "cat": "q_quenched", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 32, "d": 108, "cls": "I+II+II+II", "tier": "A+A+B+C", "m_prev": 0.899, "m_cur": 0.129, "delta": -0.771, "cont": 0.0, "note": "from top_emergent", "cat": "q_quenched", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 32, "c": 33, "d": 28, "cls": "I+II+II+II", "tier": "A+A+B+C", "m_prev": 0.891, "m_cur": 0.127, "delta": -0.763, "cont": 0.0, "note": "from top_emergent", "cat": "q_quenched", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 32, "c": 33, "d": 156, "cls": "I+II+II+II", "tier": "A+A+B+C", "m_prev": 0.891, "m_cur": 0.128, "delta": -0.763, "cont": 0.0, "note": "from top_emergent", "cat": "q_quenched", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 32, "c": 33, "d": 8, "cls": "I+I+II+II", "tier": "A+B+C+C", "m_prev": 0.891, "m_cur": 0.129, "delta": -0.762, "cont": 0.0, "note": "from top_emergent", "cat": "q_quenched", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 32, "c": 33, "d": 0, "cls": "I+I+II+II", "tier": "A+B+C+C", "m_prev": 0.891, "m_cur": 0.129, "delta": -0.762, "cont": 0.0, "note": "from top_emergent", "cat": "q_quenched", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 32, "c": 33, "d": 136, "cls": "I+I+II+II", "tier": "A+B+C+C", "m_prev": 0.891, "m_cur": 0.129, "delta": -0.762, "cont": 0.0, "note": "from top_emergent", "cat": "q_quenched", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 32, "c": 33, "d": 200, "cls": "I+II+II+II", "tier": "A+B+C+C", "m_prev": 0.891, "m_cur": 0.129, "delta": -0.762, "cont": 0.0, "note": "from top_emergent", "cat": "q_quenched", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 32, "c": 33, "d": 72, "cls": "I+II+II+II", "tier": "A+B+C+C", "m_prev": 0.891, "m_cur": 0.129, "delta": -0.762, "cont": 0.0, "note": "from top_emergent", "cat": "q_quenched", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 32, "c": 33, "d": 128, "cls": "I+I+II+II", "tier": "A+B+C+C", "m_prev": 0.891, "m_cur": 0.13, "delta": -0.761, "cont": 0.0, "note": "from top_emergent", "cat": "q_quenched", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 32, "d": 28, "cls": "I+II+II+II", "tier": "A+A+B+C", "m_prev": 0.899, "m_cur": 0.138, "delta": -0.761, "cont": 0.0, "note": "from top_emergent", "cat": "q_quenched", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 32, "d": 19, "cls": "I+II+II+II", "tier": "A+A+B+C", "m_prev": 0.899, "m_cur": 0.139, "delta": -0.76, "cont": 0.0, "note": "from top_emergent", "cat": "q_quenched", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 32, "d": 128, "cls": "I+I+II+II", "tier": "A+B+C+C", "m_prev": 0.899, "m_cur": 0.142, "delta": -0.758, "cont": 0.0, "note": "from top_emergent", "cat": "q_quenched", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 32, "d": 136, "cls": "I+I+II+II", "tier": "A+B+C+C", "m_prev": 0.899, "m_cur": 0.142, "delta": -0.757, "cont": 0.0, "note": "from top_emergent", "cat": "q_quenched", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 32, "d": 8, "cls": "I+I+II+II", "tier": "A+B+C+C", "m_prev": 0.899, "m_cur": 0.142, "delta": -0.757, "cont": 0.0, "note": "from top_emergent", "cat": "q_quenched", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"a": 73, "b": 33, "c": 32, "d": 0, "cls": "I+I+II+II", "tier": "A+B+C+C", "m_prev": 0.899, "m_cur": 0.142, "delta": -0.757, "cont": 0.0, "note": "from top_emergent", "cat": "q_quenched", "layout": "d8_nested_d", "stage": "quaternary", "view": "single"}, {"cat": "d8_local_inv", "layout": "d8_local", "stage": "ternary", "view": "single", "a": 73, "b": 1, "c": 72, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.542, "m_cur": 0.535, "delta": -0.007, "cont": 0.667, "note": "speed=0.028, w=15.0"}, {"cat": "d8_local_inv", "layout": "d8_local", "stage": "ternary", "view": "single", "a": 73, "b": 1, "c": 76, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.542, "m_cur": 0.535, "delta": -0.007, "cont": 0.667, "note": "speed=0.028, w=14.7"}, {"cat": "d8_local_inv", "layout": "d8_local", "stage": "ternary", "view": "single", "a": 73, "b": 1, "c": 200, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.542, "m_cur": 0.54, "delta": -0.002, "cont": 0.667, "note": "speed=0.025, w=13.3"}, {"cat": "d8_local_inv", "layout": "d8_local", "stage": "ternary", "view": "single", "a": 73, "b": 1, "c": 204, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.542, "m_cur": 0.54, "delta": -0.002, "cont": 0.667, "note": "speed=0.025, w=13.0"}, {"cat": "d8_local_inv", "layout": "d8_local", "stage": "ternary", "view": "single", "a": 73, "b": 5, "c": 204, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.412, "m_cur": 0.402, "delta": -0.01, "cont": 0.667, "note": "speed=0.022, w=11.7"}, {"cat": "d8_local_inv", "layout": "d8_local", "stage": "ternary", "view": "single", "a": 73, "b": 5, "c": 200, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.412, "m_cur": 0.406, "delta": -0.006, "cont": 0.667, "note": "speed=0.019, w=10.3"}, {"cat": "d8_local_inv", "layout": "d8_local", "stage": "ternary", "view": "single", "a": 73, "b": 5, "c": 76, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.412, "m_cur": 0.404, "delta": -0.007, "cont": 0.667, "note": "speed=0.020, w=10.7"}, {"cat": "d8_local_inv", "layout": "d8_local", "stage": "ternary", "view": "single", "a": 73, "b": 5, "c": 72, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.412, "m_cur": 0.404, "delta": -0.007, "cont": 0.667, "note": "speed=0.020, w=11.0"}, {"cat": "d8_local_inv", "layout": "d8_local", "stage": "ternary", "view": "single", "a": 73, "b": 1, "c": 136, "d": -1, "cls": "I+II+II", "tier": "A+A+C", "m_prev": 0.542, "m_cur": 0.54, "delta": -0.002, "cont": 0.75, "note": "speed=0.025, w=13.2"}, {"cat": "d8_local_inv", "layout": "d8_local", "stage": "ternary", "view": "single", "a": 73, "b": 1, "c": 108, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.542, "m_cur": 0.531, "delta": -0.011, "cont": 0.75, "note": "speed=0.026, w=13.8"}, {"cat": "d8_local_inv", "layout": "d8_local", "stage": "ternary", "view": "single", "a": 73, "b": 1, "c": 232, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.542, "m_cur": 0.534, "delta": -0.008, "cont": 0.75, "note": "speed=0.025, w=13.5"}, {"cat": "d8_local_inv", "layout": "d8_local", "stage": "ternary", "view": "single", "a": 73, "b": 1, "c": 140, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.542, "m_cur": 0.54, "delta": -0.002, "cont": 0.75, "note": "speed=0.025, w=13.0"}, {"cat": "d8_local_inv", "layout": "d8_local", "stage": "ternary", "view": "single", "a": 73, "b": 1, "c": 94, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.542, "m_cur": 0.537, "delta": -0.005, "cont": 0.75, "note": "speed=0.022, w=11.8"}, {"cat": "d8_local_inv", "layout": "d8_local", "stage": "ternary", "view": "single", "a": 73, "b": 1, "c": 104, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.542, "m_cur": 0.53, "delta": -0.012, "cont": 0.75, "note": "speed=0.027, w=14.2"}, {"cat": "d8_local_inv", "layout": "d8_local", "stage": "ternary", "view": "single", "a": 73, "b": 1, "c": 12, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.542, "m_cur": 0.538, "delta": -0.004, "cont": 0.75, "note": "speed=0.026, w=13.5"}, {"cat": "d8_local_inv", "layout": "d8_local", "stage": "ternary", "view": "single", "a": 73, "b": 1, "c": 8, "d": -1, "cls": "I+II+II", "tier": "A+A+C", "m_prev": 0.542, "m_cur": 0.538, "delta": -0.004, "cont": 0.75, "note": "speed=0.026, w=13.8"}, {"cat": "d8_local_inv", "layout": "d8_local", "stage": "ternary", "view": "single", "a": 73, "b": 5, "c": 12, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.412, "m_cur": 0.409, "delta": -0.002, "cont": 0.75, "note": "speed=0.020, w=10.5"}, {"cat": "d8_local_inv", "layout": "d8_local", "stage": "ternary", "view": "single", "a": 73, "b": 5, "c": 8, "d": -1, "cls": "I+II+II", "tier": "A+A+C", "m_prev": 0.412, "m_cur": 0.409, "delta": -0.002, "cont": 0.75, "note": "speed=0.020, w=10.8"}, {"cat": "d8_local_inv", "layout": "d8_local", "stage": "ternary", "view": "single", "a": 73, "b": 5, "c": 104, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.412, "m_cur": 0.399, "delta": -0.012, "cont": 0.75, "note": "speed=0.022, w=12.0"}, {"cat": "d8_local_inv", "layout": "d8_local", "stage": "ternary", "view": "single", "a": 73, "b": 5, "c": 94, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.412, "m_cur": 0.404, "delta": -0.008, "cont": 0.75, "note": "speed=0.019, w=10.0"}, {"cat": "d8_local_inv", "layout": "d8_local", "stage": "ternary", "view": "single", "a": 73, "b": 5, "c": 232, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.412, "m_cur": 0.398, "delta": -0.013, "cont": 0.75, "note": "speed=0.022, w=12.0"}, {"cat": "d8_local_inv", "layout": "d8_local", "stage": "ternary", "view": "single", "a": 73, "b": 5, "c": 108, "d": -1, "cls": "II+II+II", "tier": "A+A+A", "m_prev": 0.412, "m_cur": 0.4, "delta": -0.011, "cont": 0.75, "note": "speed=0.024, w=12.5"}, {"cat": "d8_local_inv", "layout": "d8_local", "stage": "ternary", "view": "single", "a": 73, "b": 5, "c": 136, "d": -1, "cls": "I+II+II", "tier": "A+A+C", "m_prev": 0.412, "m_cur": 0.411, "delta": -0.001, "cont": 0.75, "note": "speed=0.019, w=10.2"}, {"cat": "d8_local_inv", "layout": "d8_local", "stage": "ternary", "view": "single", "a": 73, "b": 5, "c": 140, "d": -1, "cls": "II+II+II", "tier": "A+A+C", "m_prev": 0.412, "m_cur": 0.407, "delta": -0.005, "cont": 0.75, "note": "speed=0.021, w=11.2"}, {"cat": "d8_local_inv", "layout": "d8_local", "stage": "ternary", "view": "single", "a": 73, "b": 5, "c": 0, "d": -1, "cls": "I+II+II", "tier": "A+A+C", "m_prev": 0.412, "m_cur": 0.418, "delta": 0.007, "cont": 0.8, "note": "speed=0.022, w=12.2"}, {"cat": "async_fragile", "layout": "m1_adj", "stage": "ternary", "view": "single", "a": 23, "b": 36, "c": 168, "d": -1, "cls": "I+II+II", "tier": "B+C+C", "m_prev": 0.0, "m_cur": 0.0, "delta": 0.0, "cont": 0.0, "asyncAlpha": 0.5, "note": "\u03b1=0.5 CRN, A-froz=0.00"}, {"cat": "async_fragile", "layout": "m1_adj", "stage": "ternary", "view": "single", "a": 23, "b": 50, "c": 160, "d": -1, "cls": "I+II+II", "tier": "A+B+C", "m_prev": 0.0, "m_cur": 0.0, "delta": 0.0, "cont": 0.0, "asyncAlpha": 0.5, "note": "\u03b1=0.5 CRN, A-froz=0.00"}, {"cat": "async_fragile", "layout": "m1_adj", "stage": "ternary", "view": "single", "a": 23, "b": 36, "c": 156, "d": -1, "cls": "II+II+II", "tier": "A+B+C", "m_prev": 0.0, "m_cur": 0.0, "delta": 0.0, "cont": 0.0, "asyncAlpha": 0.5, "note": "\u03b1=0.5 CRN, A-froz=0.00"}, {"cat": "async_fragile", "layout": "m1_adj", "stage": "ternary", "view": "single", "a": 33, "b": 132, "c": 29, "d": -1, "cls": "II+II+II", "tier": "A+B+C", "m_prev": 0.0, "m_cur": 0.0, "delta": 0.0, "cont": 0.0, "asyncAlpha": 0.5, "note": "\u03b1=0.5 CRN, A-froz=0.00"}, {"cat": "async_fragile", "layout": "m1_adj", "stage": "ternary", "view": "single", "a": 33, "b": 29, "c": 156, "d": -1, "cls": "II+II+II", "tier": "A+A+B", "m_prev": 0.0, "m_cur": 0.0, "delta": 0.0, "cont": 0.0, "asyncAlpha": 0.5, "note": "\u03b1=0.5 CRN, A-froz=0.00"}, {"cat": "async_fragile", "layout": "m1_adj", "stage": "ternary", "view": "single", "a": 33, "b": 44, "c": 40, "d": -1, "cls": "I+II+II", "tier": "B+C+C", "m_prev": 0.0, "m_cur": 0.0, "delta": 0.0, "cont": 0.0, "asyncAlpha": 0.5, "note": "\u03b1=0.5 CRN, A-froz=0.00"}, {"cat": "async_fragile", "layout": "m1_adj", "stage": "ternary", "view": "single", "a": 33, "b": 232, "c": 51, "d": -1, "cls": "II+II+II", "tier": "A+B+C", "m_prev": 0.0, "m_cur": 0.0, "delta": 0.0, "cont": 0.0, "asyncAlpha": 0.5, "note": "\u03b1=0.5 CRN, A-froz=0.00"}, {"cat": "async_fragile", "layout": "m1_adj", "stage": "ternary", "view": "single", "a": 33, "b": 232, "c": 32, "d": -1, "cls": "I+II+II", "tier": "B+C+C", "m_prev": 0.0, "m_cur": 0.0, "delta": 0.0, "cont": 0.0, "asyncAlpha": 0.5, "note": "\u03b1=0.5 CRN, A-froz=0.00"}, {"cat": "async_fragile", "layout": "m1_adj", "stage": "ternary", "view": "single", "a": 33, "b": 136, "c": 78, "d": -1, "cls": "I+II+II", "tier": "B+C+C", "m_prev": 0.0, "m_cur": 0.0, "delta": 0.0, "cont": 0.0, "asyncAlpha": 0.5, "note": "\u03b1=0.5 CRN, A-froz=0.00"}, {"cat": "async_fragile", "layout": "m1_adj", "stage": "ternary", "view": "single", "a": 33, "b": 156, "c": 178, "d": -1, "cls": "II+II+II", "tier": "A+B+B", "m_prev": 0.0, "m_cur": 0.0, "delta": 0.0, "cont": 0.0, "asyncAlpha": 0.5, "note": "\u03b1=0.5 CRN, A-froz=0.00"}, {"cat": "async_fragile", "layout": "m1_adj", "stage": "ternary", "view": "single", "a": 33, "b": 172, "c": 19, "d": -1, "cls": "II+II+II", "tier": "A+B+C", "m_prev": 0.0, "m_cur": 0.0, "delta": 0.0, "cont": 0.0, "asyncAlpha": 0.5, "note": "\u03b1=0.5 CRN, A-froz=0.00"}, {"cat": "async_fragile", "layout": "m1_adj", "stage": "ternary", "view": "single", "a": 33, "b": 78, "c": 178, "d": -1, "cls": "II+II+II", "tier": "B+B+C", "m_prev": 0.0, "m_cur": 0.0, "delta": 0.0, "cont": 0.0, "asyncAlpha": 0.5, "note": "\u03b1=0.5 CRN, A-froz=0.00"}, {"cat": "async_fragile", "layout": "m1_adj", "stage": "ternary", "view": "single", "a": 33, "b": 32, "c": 104, "d": -1, "cls": "I+II+II", "tier": "B+C+C", "m_prev": 0.0, "m_cur": 0.0, "delta": 0.0, "cont": 0.0, "asyncAlpha": 0.5, "note": "\u03b1=0.5 CRN, A-froz=0.00"}, {"cat": "async_fragile", "layout": "m1_adj", "stage": "ternary", "view": "single", "a": 178, "b": 156, "c": 104, "d": -1, "cls": "II+II+II", "tier": "A+B+C", "m_prev": 0.0, "m_cur": 0.0, "delta": 0.0, "cont": 0.0, "asyncAlpha": 0.5, "note": "\u03b1=0.5 CRN, A-froz=0.00"}, {"cat": "async_fragile", "layout": "m1_adj", "stage": "ternary", "view": "single", "a": 33, "b": 76, "c": 160, "d": -1, "cls": "I+II+II", "tier": "B+C+C", "m_prev": 0.0, "m_cur": 0.0, "delta": 0.0, "cont": 0.1, "asyncAlpha": 0.5, "note": "\u03b1=0.5 CRN, A-froz=0.00"}, {"cat": "async_fragile", "layout": "m1_adj", "stage": "ternary", "view": "single", "a": 33, "b": 76, "c": 108, "d": -1, "cls": "II+II+II", "tier": "A+B+C", "m_prev": 0.0, "m_cur": 0.0, "delta": 0.0, "cont": 0.1, "asyncAlpha": 0.5, "note": "\u03b1=0.5 CRN, A-froz=0.00"}, {"cat": "async_fragile", "layout": "m1_adj", "stage": "ternary", "view": "single", "a": 178, "b": 33, "c": 160, "d": -1, "cls": "I+II+II", "tier": "B+B+C", "m_prev": 0.0, "m_cur": 0.0, "delta": 0.0, "cont": 0.1, "asyncAlpha": 0.5, "note": "\u03b1=0.5 CRN, A-froz=0.00"}, {"cat": "async_fragile", "layout": "m1_adj", "stage": "ternary", "view": "single", "a": 23, "b": 160, "c": 172, "d": -1, "cls": "I+II+II", "tier": "B+C+C", "m_prev": 0.0, "m_cur": 0.0, "delta": 0.0, "cont": 0.1, "asyncAlpha": 0.5, "note": "\u03b1=0.5 CRN, A-froz=0.00"}, {"cat": "async_fragile", "layout": "m1_adj", "stage": "ternary", "view": "single", "a": 23, "b": 28, "c": 72, "d": -1, "cls": "II+II+II", "tier": "A+B+C", "m_prev": 0.0, "m_cur": 0.0, "delta": 0.0, "cont": 0.2, "asyncAlpha": 0.5, "note": "\u03b1=0.5 CRN, A-froz=0.00"}, {"cat": "async_fragile", "layout": "m1_adj", "stage": "ternary", "view": "single", "a": 33, "b": 204, "c": 172, "d": -1, "cls": "II+II+II", "tier": "B+C+C", "m_prev": 0.0, "m_cur": 0.0, "delta": 0.0, "cont": 0.2, "asyncAlpha": 0.5, "note": "\u03b1=0.5 CRN, A-froz=0.00"}];
+
+const CAT_LABELS = {
+  all: "All Highlights",
+  emergent: "Top Emergent (M2)",
+  quenched: "Top Quenched (M2)",
+  synergy: "Synergistic Collapse (m1_adj)",
+  d8_local_inv: "d8_local Invaded",
+  hysteresis: "Path-Order Hysteresis",
+  chiral: "Chiral Ordering (m1_adj)",
+  q_emergent: "Stage-3 Emergent (+D)",
+  q_quenched: "Stage-3 Quenched (+D)",
+  async_fragile: "Async Fragile (α=0.5)"
+};
+
+const TIER_SHORT = { convergent_25: "C", active_11: "A", async_broken_3: "B" };
+const RULE_META = new Map(ROBUST_RULES.map(r => [r.rule, r]));
+
+// Build 256x8 LUT
+const LUT = new Uint8Array(256 * 8);
+for (let r = 0; r < 256; r++) {
+  for (let i = 0; i < 8; i++) LUT[(r << 3) | i] = (r >> i) & 1;
+}
+
+// Fast deterministic PRNG (Mulberry32)
+function makeRng(seed) {
+  let a = seed >>> 0;
+  return function() {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hashSeed(...nums) {
+  let h = 2166136261 >>> 0;
+  for (const n of nums) {
+    h ^= (n + 0x9e3779b9) >>> 0;
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h >>> 0;
+}
+
+function stepSync(cur, nxt, ruleMap, N) {
+  let left = cur[N - 1];
+  for (let i = 0; i < N; i++) {
+    const c = cur[i];
+    const right = (i + 1 === N) ? cur[0] : cur[i + 1];
+    nxt[i] = LUT[(ruleMap[i] << 3) | (left << 2) | (c << 1) | right];
+    left = c;
+  }
+}
+
+function stepAsyncCRN(curA, nxtA, curB, nxtB, rmA, rmB, N, alpha, rng) {
+  let lA = curA[N - 1], lB = curB[N - 1];
+  for (let i = 0; i < N; i++) {
+    const cA = curA[i], rA = (i + 1 === N) ? curA[0] : curA[i + 1];
+    const cB = curB[i], rB = (i + 1 === N) ? curB[0] : curB[i + 1];
+    const fire = rng() < alpha;
+    if (fire) {
+      nxtA[i] = LUT[(rmA[i] << 3) | (lA << 2) | (cA << 1) | rA];
+      nxtB[i] = LUT[(rmB[i] << 3) | (lB << 2) | (cB << 1) | rB];
+    } else {
+      nxtA[i] = cA;
+      nxtB[i] = cB;
+    }
+    lA = cA; lB = cB;
+  }
+}
+
+function stepAsyncSingle(cur, nxt, rm, N, alpha, rng) {
+  let l = cur[N - 1];
+  for (let i = 0; i < N; i++) {
+    const c = cur[i], r = (i + 1 === N) ? cur[0] : cur[i + 1];
+    nxt[i] = (rng() < alpha) ? LUT[(rm[i] << 3) | (l << 2) | (c << 1) | r] : c;
+    l = c;
+  }
+}
+
+function buildConfig(layout) {
+  const isQuat = (layout === "d8_nested_d" || layout === "m1_adj_d");
+  const N = isQuat ? 1792 : 1280;
+  const W = 256;
+  const center = N >> 1;
+  const x0 = center - (W >> 1);
+  const x1 = x0 + W;
+  const tBurn1 = 250, tBurn2 = isQuat ? 250 : 0, tEval = 250;
+  const tTotal = tBurn1 + tBurn2 + tEval;
+  return { N, W, center, x0, x1, tBurn1, tBurn2, tEval, tTotal, isQuat };
+}
+
+function buildRuleMaps(layout, a, b, c, d) {
+  const cfg = buildConfig(layout);
+  const { N, center } = cfg;
+  const rm1 = new Uint8Array(N).fill(a);
+  const rm2 = new Uint8Array(N);
+  const rm3 = new Uint8Array(N);
+  const roleCtrl = new Uint8Array(N); // 0=A, 1=B, 2=C, 3=D
+  const roleTest = new Uint8Array(N);
+
+  if (layout === "m1_adj") {
+    rm1[center - 1] = b; roleCtrl[center - 1] = 1;
+    rm2.set(rm1); roleTest.set(roleCtrl);
+    rm2[center] = c; roleTest[center] = 2;
+    return { cfg, maps: [rm1, rm2], ctrlMap: rm1, testMap: rm2, roleCtrl, roleTest, centerCol: center, isLocal: true };
+  }
+  if (layout === "d8_local") {
+    for (let i = 0; i < N; i += 8) { rm1[i] = b; roleCtrl[i] = 1; }
+    rm2.set(rm1); roleTest.set(roleCtrl);
+    rm2[center + 4] = c; roleTest[center + 4] = 2;
+    return { cfg, maps: [rm1, rm2], ctrlMap: rm1, testMap: rm2, roleCtrl, roleTest, centerCol: center + 4, isLocal: true };
+  }
+  if (layout === "d8_nested") {
+    for (let i = 0; i < N; i += 8) { rm1[i] = b; roleCtrl[i] = 1; }
+    rm2.set(rm1); roleTest.set(roleCtrl);
+    for (let i = 4; i < N; i += 8) { rm2[i] = c; roleTest[i] = 2; }
+    return { cfg, maps: [rm1, rm2], ctrlMap: rm1, testMap: rm2, roleCtrl, roleTest, centerCol: center, isLocal: false };
+  }
+  if (layout === "m1_adj_d") {
+    rm1[center - 1] = b;
+    rm2.set(rm1); rm2[center] = c;
+    roleCtrl[center - 1] = 1; roleCtrl[center] = 2;
+    rm3.set(rm2); roleTest.set(roleCtrl);
+    rm3[center + 1] = d; roleTest[center + 1] = 3;
+    return { cfg, maps: [rm1, rm2, rm3], ctrlMap: rm2, testMap: rm3, roleCtrl, roleTest, centerCol: center + 1, isLocal: true };
+  }
+  // d8_nested_d
+  for (let i = 0; i < N; i += 8) rm1[i] = b;
+  rm2.set(rm1);
+  for (let i = 0; i < N; i += 8) roleCtrl[i] = 1;
+  for (let i = 4; i < N; i += 8) { rm2[i] = c; roleCtrl[i] = 2; }
+  rm3.set(rm2); roleTest.set(roleCtrl);
+  for (let i = 2; i < N; i += 8) { rm3[i] = d; roleTest[i] = 3; }
+  return { cfg, maps: [rm1, rm2, rm3], ctrlMap: rm2, testMap: rm3, roleCtrl, roleTest, centerCol: center, isLocal: false };
+}
+
+function simulateCascade(layout, a, b, c, d, seedIdx, mode, alpha, showFull) {
+  const info = buildRuleMaps(layout, a, b, c, d);
+  const { cfg, maps, ctrlMap, testMap, centerCol, isLocal } = info;
+  const { N, W, x0, tBurn1, tBurn2, tEval, isQuat } = cfg;
+
+  const initRng = makeRng(hashSeed(20261227, isQuat ? 300 : 200, a, seedIdx));
+  const init = new Uint8Array(N);
+  for (let i = 0; i < N; i++) init[i] = initRng() < 0.5 ? 1 : 0;
+
+  const crnRng = makeRng(hashSeed(20261227, 777, a, b, c, d, seedIdx, Math.round(alpha * 100)));
+  const isAsync = (mode === "async" && alpha < 0.999);
+  const scale = isAsync ? Math.round(1 / alpha) : 1; // display 1 row per effective sweep
+
+  const rows = showFull ? (tBurn1 + tBurn2 + tEval) : tEval;
+  const ctrlGrid = new Uint8Array(rows * W);
+  const testGrid = new Uint8Array(rows * W);
+  const evalCtrlFullEnd = new Uint8Array(N);
+  const evalTestFullEnd = new Uint8Array(N);
+
+  let cur1 = init.slice(), nxt1 = new Uint8Array(N);
+  let rowPtr = 0;
+  function writeRow(srcCtrl, srcTest) {
+    const base = rowPtr * W;
+    for (let j = 0; j < W; j++) {
+      ctrlGrid[base + j] = srcCtrl[x0 + j];
+      testGrid[base + j] = srcTest[x0 + j];
+    }
+    rowPtr++;
+  }
+
+  // Burn 1: M1
+  for (let t = 0; t < tBurn1; t++) {
+    for (let s = 0; s < scale; s++) {
+      if (isAsync) stepAsyncSingle(cur1, nxt1, maps[0], N, alpha, crnRng);
+      else stepSync(cur1, nxt1, maps[0], N);
+      const tmp = cur1; cur1 = nxt1; nxt1 = tmp;
+    }
+    if (showFull) writeRow(cur1, cur1);
+  }
+  // Burn 2: M2 (if quaternary)
+  if (isQuat) {
+    for (let t = 0; t < tBurn2; t++) {
+      for (let s = 0; s < scale; s++) {
+        if (isAsync) stepAsyncSingle(cur1, nxt1, maps[1], N, alpha, crnRng);
+        else stepSync(cur1, nxt1, maps[1], N);
+        const tmp = cur1; cur1 = nxt1; nxt1 = tmp;
+      }
+      if (showFull) writeRow(cur1, cur1);
+    }
+  }
+
+  // Branch: Control vs Test with CRN
+  let cCur = cur1.slice(), cNxt = new Uint8Array(N);
+  let tCur = cur1.slice(), tNxt = new Uint8Array(N);
+  for (let t = 0; t < tEval; t++) {
+    for (let s = 0; s < scale; s++) {
+      if (isAsync) stepAsyncCRN(cCur, cNxt, tCur, tNxt, ctrlMap, testMap, N, alpha, crnRng);
+      else { stepSync(cCur, cNxt, ctrlMap, N); stepSync(tCur, tNxt, testMap, N); }
+      let tmp = cCur; cCur = cNxt; cNxt = tmp;
+      tmp = tCur; tCur = tNxt; tNxt = tmp;
+    }
+    writeRow(cCur, tCur);
+  }
+  evalCtrlFullEnd.set(cCur);
+  evalTestFullEnd.set(tCur);
+
+  // Metrics on final 50 rows of eval window (interior W=256)
+  const tailStart = rows - Math.min(50, tEval);
+  const metrics = computeWindowMetrics(testGrid, ctrlGrid, W, rows, tailStart, evalCtrlFullEnd, evalTestFullEnd, ctrlMap, testMap, N, centerCol, isLocal, tEval);
+  return { info, rows, ctrlGrid, testGrid, metrics, injLines: showFull ? (isQuat ? [tBurn1, tBurn1 + tBurn2] : [tBurn1]) : [] };
+}
+
+function computeWindowMetrics(testGrid, ctrlGrid, W, rows, tailStart, ctrlEnd, testEnd, ctrlMap, testMap, N, centerCol, isLocal, tEval) {
+  let onesT = 0, onesC = 0, actT = 0, actPairs = 0, diffTail = 0;
+  const counts4T = new Float64Array(16);
+  const counts3T = new Float64Array(8);
+  const counts4C = new Float64Array(16);
+  let tot4 = 0, tot3 = 0;
+
+  for (let r = tailStart; r < rows; r++) {
+    const off = r * W;
+    for (let j = 0; j < W; j++) {
+      const tv = testGrid[off + j], cv = ctrlGrid[off + j];
+      onesT += tv; onesC += cv;
+      if (tv !== cv) diffTail++;
+      if (r > tailStart && tv !== testGrid[off - W + j]) actT++;
+      if (j <= W - 4) {
+        counts4T[(tv << 3) | (testGrid[off + j + 1] << 2) | (testGrid[off + j + 2] << 1) | testGrid[off + j + 3]]++;
+        counts4C[(cv << 3) | (ctrlGrid[off + j + 1] << 2) | (ctrlGrid[off + j + 2] << 1) | ctrlGrid[off + j + 3]]++;
+        tot4++;
+      }
+      if (j <= W - 3) {
+        counts3T[(tv << 2) | (testGrid[off + j + 1] << 1) | testGrid[off + j + 2]]++;
+        tot3++;
+      }
+    }
+    if (r > tailStart) actPairs += W;
+  }
+  const nTail = (rows - tailStart) * W;
+  const entropy = (arr, tot) => {
+    let h = 0;
+    for (let i = 0; i < arr.length; i++) {
+      if (arr[i] > 0) { const p = arr[i] / tot; h -= p * Math.log2(p); }
+    }
+    return h;
+  };
+  const H4T = entropy(counts4T, tot4);
+  const H4C = entropy(counts4C, tot4);
+  const H3T = entropy(counts3T, tot3);
+  const rhoT = onesT / nTail, rhoC = onesC / nTail;
+
+  // Circularly unwrapped final diff span
+  const half = N >> 1;
+  let first = -1, last = -1, diffCnt = 0, nonInjDiff = 0, nonInjTot = 0;
+  for (let i = 0; i < N; i++) {
+    const idx = ((centerCol - half) + i + N * 4) % N;
+    const d = ctrlEnd[idx] !== testEnd[idx];
+    if (d) {
+      diffCnt++;
+      if (first === -1) first = i;
+      last = i;
+    }
+    if (ctrlMap[idx] === testMap[idx]) {
+      nonInjTot++;
+      if (d) nonInjDiff++;
+    }
+  }
+  const width = diffCnt > 0 ? (last - first + 1) : 0;
+  const speed = Math.max(0, (width - 1) / (2 * Math.max(1, tEval - 1)));
+  const contained = isLocal ? (width <= 13 || speed <= 0.05) : (nonInjDiff / Math.max(1, nonInjTot) <= 0.08);
+  const healed = (width === 0);
+
+  return {
+    rhoT, rhoC,
+    h4T: H4T / 4, h4C: H4C / 4,
+    dhT: Math.max(0, H4T - H3T),
+    actT: actPairs > 0 ? actT / actPairs : 0,
+    diffTailFrac: diffTail / nTail,
+    nonInjHam: nonInjDiff / Math.max(1, nonInjTot),
+    width, speed, contained, healed, isLocal, diffCnt
+  };
+}
+
+function drawRuleStrip(canvasId, roleArr, x0, W) {
+  const cv = document.getElementById(canvasId);
+  cv.width = W; cv.height = 1;
+  const ctx = cv.getContext("2d");
+  const img = ctx.createImageData(W, 1);
+  const palette = [[226,232,240], [37,99,235], [220,38,38], [5,150,105]];
+  for (let j = 0; j < W; j++) {
+    const col = palette[roleArr[x0 + j]] || palette[0];
+    const p = j * 4;
+    img.data[p] = col[0]; img.data[p+1] = col[1]; img.data[p+2] = col[2]; img.data[p+3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+function drawBinary(canvasId, grid, W, rows, injLines) {
+  const cv = document.getElementById(canvasId);
+  cv.width = W; cv.height = rows;
+  const ctx = cv.getContext("2d");
+  const img = ctx.createImageData(W, rows);
+  const d = img.data;
+  for (let i = 0; i < W * rows; i++) {
+    const v = grid[i] ? 20 : 252;
+    const p = i * 4;
+    d[p] = v; d[p+1] = v; d[p+2] = v; d[p+3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  if (injLines && injLines.length) {
+    ctx.strokeStyle = "rgba(220,38,38,0.85)";
+    ctx.setLineDash([4, 3]);
+    ctx.lineWidth = 1;
+    for (const y of injLines) {
+      ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+}
+
+function drawDiff(canvasId, gridA, gridB, W, rows, injLines) {
+  const cv = document.getElementById(canvasId);
+  cv.width = W; cv.height = rows;
+  const ctx = cv.getContext("2d");
+  const img = ctx.createImageData(W, rows);
+  const d = img.data;
+  for (let i = 0; i < W * rows; i++) {
+    const diff = gridA[i] !== gridB[i];
+    const p = i * 4;
+    if (diff) { d[p] = 250; d[p+1] = 204; d[p+2] = 21; }
+    else { d[p] = 15; d[p+1] = 23; d[p+2] = 42; }
+    d[p+3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  if (injLines && injLines.length) {
+    ctx.strokeStyle = "rgba(248,113,113,0.9)";
+    ctx.setLineDash([4, 3]);
+    ctx.lineWidth = 1;
+    for (const y of injLines) {
+      ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+}
+
+// State & UI
+let currentView = "single";
+let currentCat = "all";
+let sortCol = "delta";
+let sortDesc = true;
+let lastSim = null;
+let selectedRowIdx = -1;
+
+function populateRuleSelects(unlockAll) {
+  const ids = ["ruleA", "ruleB", "ruleC", "ruleD"];
+  const prev = ids.map(id => parseInt(document.getElementById(id).value, 10));
+  const defaults = [73, 32, 33, 160];
+  for (let k = 0; k < ids.length; k++) {
+    const sel = document.getElementById(ids[k]);
+    sel.innerHTML = "";
+    if (!unlockAll) {
+      for (const r of ROBUST_RULES) {
+        const opt = document.createElement("option");
+        opt.value = r.rule;
+        opt.textContent = `${r.rule} (${r.cls}, ${TIER_SHORT[r.tier]})`;
+        sel.appendChild(opt);
+      }
+    } else {
+      for (let r = 0; r <= 255; r++) {
+        const m = RULE_META.get(r);
+        const opt = document.createElement("option");
+        opt.value = r;
+        opt.textContent = m ? `${r} (${m.cls}, ${TIER_SHORT[m.tier]})` : `${r}`;
+        sel.appendChild(opt);
+      }
+    }
+    const want = (!isNaN(prev[k]) && [...sel.options].some(o => +o.value === prev[k])) ? prev[k] : defaults[k];
+    sel.value = want;
+  }
+}
+
+function syncControlVisibility() {
+  const layout = document.getElementById("layoutSel").value;
+  const isQuat = (layout === "d8_nested_d" || layout === "m1_adj_d");
+  document.getElementById("ruleDWrap").style.display = isQuat ? "flex" : "none";
+  document.getElementById("alphaWrap").style.display = document.getElementById("updateMode").value === "async" ? "flex" : "none";
+  const cfg = buildConfig(layout);
+  const margin = (cfg.N - cfg.W) >> 1;
+  document.getElementById("sizingBadge").textContent = `N = ${cfg.N} • [${cfg.x0}:${cfg.x1}] • Margin ${margin} ≥ ${cfg.tTotal}`;
+  for (let i = 0; i < 3; i++) {
+    document.getElementById(`ax${i}L`).textContent = cfg.x0;
+    document.getElementById(`ax${i}M`).textContent = cfg.center;
+    document.getElementById(`ax${i}R`).textContent = cfg.x1 - 1;
+  }
+}
+
+function renderMetrics(m, extraHtml = "") {
+  const statusBadge = m.healed
+    ? `<span class="badge ok">Healed (w=0)</span>`
+    : (m.contained ? `<span class="badge ok">Contained</span>` : `<span class="badge bad">Invaded</span>`);
+  document.getElementById("metricsBar").innerHTML = `
+    <div class="metric"><div class="k">Status</div><div class="v">${statusBadge}</div><div class="d">${m.isLocal ? "localized" : "periodic"}</div></div>
+    <div class="metric"><div class="k">Density ρ</div><div class="v">${m.rhoT.toFixed(3)}</div><div class="d">ctrl ${m.rhoC.toFixed(3)}</div></div>
+    <div class="metric"><div class="k">Block Ent. h₄</div><div class="v">${m.h4T.toFixed(3)}</div><div class="d">Δ ${(m.h4T - m.h4C >= 0 ? "+" : "")}${(m.h4T - m.h4C).toFixed(3)}</div></div>
+    <div class="metric"><div class="k">Ent. Rate Δh</div><div class="v">${m.dhT.toFixed(3)}</div><div class="d">bits/cell</div></div>
+    <div class="metric"><div class="k">Activity a</div><div class="v">${m.actT.toFixed(3)}</div><div class="d">flip frac</div></div>
+    <div class="metric"><div class="k">Non-Inj. d</div><div class="v">${m.nonInjHam.toFixed(3)}</div><div class="d">tail ${(m.diffTailFrac*100).toFixed(1)}%</div></div>
+    <div class="metric"><div class="k">Span / Speed</div><div class="v">${m.isLocal ? `${m.width} / ${m.speed.toFixed(3)}` : "periodic"}</div><div class="d">${m.diffCnt} final diffs</div></div>
+    ${extraHtml}
+  `;
+}
+
+function run() {
+  syncControlVisibility();
+  const layout = document.getElementById("layoutSel").value;
+  const a = parseInt(document.getElementById("ruleA").value, 10);
+  const b = parseInt(document.getElementById("ruleB").value, 10);
+  const c = parseInt(document.getElementById("ruleC").value, 10);
+  const d = parseInt(document.getElementById("ruleD").value, 10);
+  const seed = parseInt(document.getElementById("seedInput").value, 10) || 0;
+  const mode = document.getElementById("updateMode").value;
+  const alpha = mode === "async" ? parseFloat(document.getElementById("alphaSel").value) : 1.0;
+  const showFull = document.getElementById("showFullTimeline").checked;
+  const isQuat = (layout === "d8_nested_d" || layout === "m1_adj_d");
+
+  const t0 = performance.now();
+  const s1 = simulateCascade(layout, a, b, c, d, seed, mode, alpha, showFull);
+  const { cfg } = s1.info;
+
+  if (currentView === "single") {
+    drawRuleStrip("strip0", s1.info.roleCtrl, cfg.x0, cfg.W);
+    drawRuleStrip("strip1", s1.info.roleTest, cfg.x0, cfg.W);
+    drawRuleStrip("strip2", s1.info.roleTest, cfg.x0, cfg.W);
+    drawBinary("cv0", s1.ctrlGrid, cfg.W, s1.rows, s1.injLines);
+    drawBinary("cv1", s1.testGrid, cfg.W, s1.rows, s1.injLines);
+    drawDiff("cv2", s1.ctrlGrid, s1.testGrid, cfg.W, s1.rows, s1.injLines);
+    document.getElementById("title0").textContent = isQuat ? `M2 Control (${a}→${b}→${c})` : `M1 Control (${a}→${b})`;
+    document.getElementById("title1").textContent = isQuat ? `M3 Injected (+D=${d})` : `M2 Injected (+C=${c})`;
+    document.getElementById("title2").textContent = "Pointwise Diff |Test − Ctrl|";
+    const dt = (performance.now() - t0).toFixed(1);
+    document.getElementById("meta0").textContent = `h₄=${s1.metrics.h4C.toFixed(3)}`;
+    document.getElementById("meta1").textContent = `h₄=${s1.metrics.h4T.toFixed(3)}`;
+    document.getElementById("meta2").textContent = `${dt} ms`;
+    renderMetrics(s1.metrics);
+    lastSim = { s1, s2: null, layout, view: "single" };
+  } else {
+    const s2 = simulateCascade(layout, a, c, b, d, seed, mode, alpha, showFull);
+    drawRuleStrip("strip0", s1.info.roleTest, cfg.x0, cfg.W);
+    drawRuleStrip("strip1", s2.info.roleTest, cfg.x0, cfg.W);
+    drawRuleStrip("strip2", s1.info.roleTest, cfg.x0, cfg.W);
+    drawBinary("cv0", s1.testGrid, cfg.W, s1.rows, s1.injLines);
+    drawBinary("cv1", s2.testGrid, cfg.W, s2.rows, s2.injLines);
+    drawDiff("cv2", s1.testGrid, s2.testGrid, cfg.W, s2.rows, s1.injLines);
+    let diffOrd = 0;
+    for (let i = 0; i < s1.testGrid.length; i++) if (s1.testGrid[i] !== s2.testGrid[i]) diffOrd++;
+    const ordFrac = diffOrd / s1.testGrid.length;
+    const dt = (performance.now() - t0).toFixed(1);
+    document.getElementById("title0").textContent = `Order 1: ${a}→${b}→${c}${isQuat ? "→"+d : ""}`;
+    document.getElementById("title1").textContent = `Order 2: ${a}→${c}→${b}${isQuat ? "→"+d : ""}`;
+    document.getElementById("title2").textContent = `Order Diff |ABC − ACB|`;
+    document.getElementById("meta0").textContent = `h₄=${s1.metrics.h4T.toFixed(3)}, ρ=${s1.metrics.rhoT.toFixed(3)}`;
+    document.getElementById("meta1").textContent = `h₄=${s2.metrics.h4T.toFixed(3)}, ρ=${s2.metrics.rhoT.toFixed(3)}`;
+    document.getElementById("meta2").textContent = `${(ordFrac*100).toFixed(1)}% diff • ${dt} ms`;
+    renderMetrics(s1.metrics, `<div class="metric"><div class="k">Order Diff</div><div class="v">${(ordFrac*100).toFixed(1)}%</div><div class="d">Δh₄ ${(s1.metrics.h4T - s2.metrics.h4T).toFixed(3)}</div></div>`);
+    lastSim = { s1, s2, layout, view: "compare" };
+  }
+}
+
+function attachHover(cvId, panelIdx) {
+  const cv = document.getElementById(cvId);
+  cv.addEventListener("mousemove", e => {
+    if (!lastSim) return;
+    const rect = cv.getBoundingClientRect();
+    const x = Math.max(0, Math.min(cv.width - 1, Math.floor((e.clientX - rect.left) / rect.width * cv.width)));
+    const y = Math.max(0, Math.min(cv.height - 1, Math.floor((e.clientY - rect.top) / rect.height * cv.height)));
+    const { s1, s2 } = lastSim;
+    const col = s1.info.cfg.x0 + x;
+    const rm = (panelIdx === 0 && lastSim.view === "single") ? s1.info.ctrlMap
+             : (panelIdx === 1 && lastSim.view === "compare" && s2) ? s2.info.testMap
+             : s1.info.testMap;
+    const roleArr = (panelIdx === 0 && lastSim.view === "single") ? s1.info.roleCtrl
+                  : (panelIdx === 1 && lastSim.view === "compare" && s2) ? s2.info.roleTest
+                  : s1.info.roleTest;
+    const rNames = ["A", "B", "C", "D"];
+    const tDisp = document.getElementById("showFullTimeline").checked ? y : (y + s1.info.cfg.tBurn1 + s1.info.cfg.tBurn2);
+    const val = (panelIdx === 0) ? s1.ctrlGrid[y * cv.width + x]
+              : (panelIdx === 1 && lastSim.view === "single") ? s1.testGrid[y * cv.width + x]
+              : (panelIdx === 1 && s2) ? s2.testGrid[y * cv.width + x]
+              : (s1.testGrid[y * cv.width + x] !== ((lastSim.view === "compare" && s2) ? s2.testGrid[y * cv.width + x] : s1.ctrlGrid[y * cv.width + x]) ? 1 : 0);
+    document.getElementById("hoverInfo").textContent =
+      `Panel ${panelIdx+1}  •  col = ${col}  •  t = ${tDisp}  •  role = ${rNames[roleArr[col]]} (Rule ${rm[col]})  •  state/diff = ${val}`;
+  });
+}
+
+function buildTabs() {
+  const wrap = document.getElementById("catTabs");
+  wrap.innerHTML = "";
+  for (const [key, label] of Object.entries(CAT_LABELS)) {
+    const cnt = key === "all" ? PRESETS.length : PRESETS.filter(p => p.cat === key).length;
+    if (cnt === 0) continue;
+    const btn = document.createElement("button");
+    btn.className = "tab" + (currentCat === key ? " active" : "");
+    btn.textContent = `${label} (${cnt})`;
+    btn.onclick = () => { currentCat = key; buildTabs(); renderTable(); };
+    wrap.appendChild(btn);
+  }
+}
+
+function renderTable() {
+  const q = document.getElementById("searchBox").value.trim().toLowerCase();
+  let rows = PRESETS.map((p, idx) => ({ ...p, _idx: idx, seq: p.d >= 0 ? `${p.a}→${p.b}→${p.c}→${p.d}` : `${p.a}→${p.b}→${p.c}` }));
+  if (currentCat !== "all") rows = rows.filter(r => r.cat === currentCat);
+  if (q) rows = rows.filter(r => `${r.cat} ${r.layout} ${r.seq} ${r.cls} ${r.tier} ${r.note}`.toLowerCase().includes(q));
+  rows.sort((x, y) => {
+    const vx = x[sortCol], vy = y[sortCol];
+    if (vx == null && vy == null) return 0;
+    if (vx == null) return 1;
+    if (vy == null) return -1;
+    const cmp = (typeof vx === "number" && typeof vy === "number") ? vx - vy : String(vx).localeCompare(String(vy));
+    return sortDesc ? -cmp : cmp;
+  });
+
+  const tb = document.getElementById("presetBody");
+  tb.innerHTML = "";
+  for (const r of rows) {
+    const tr = document.createElement("tr");
+    if (r._idx === selectedRowIdx) tr.className = "selected";
+    const dCls = r.delta > 0.05 ? "pos" : (r.delta < -0.05 ? "neg" : "");
+    const dTxt = r.delta == null ? "—" : `${r.delta > 0 ? "+" : ""}${r.delta.toFixed(3)}`;
+    tr.innerHTML = `
+      <td>${CAT_LABELS[r.cat] || r.cat}</td>
+      <td class="mono">${r.layout}</td>
+      <td class="mono"><strong>${r.seq}</strong></td>
+      <td class="mono">${r.cls}</td>
+      <td class="mono">${r.tier}</td>
+      <td class="mono">${r.m_prev == null ? "—" : r.m_prev.toFixed(3)}</td>
+      <td class="mono">${r.m_cur == null ? "—" : r.m_cur.toFixed(3)}</td>
+      <td class="mono ${dCls}">${dTxt}</td>
+      <td class="mono">${r.cont == null ? "—" : r.cont.toFixed(3)}</td>
+      <td style="color:#5a6577">${r.note || ""}</td>
+    `;
+    tr.onclick = () => {
+      selectedRowIdx = r._idx;
+      document.getElementById("layoutSel").value = r.layout;
+      if (document.getElementById("unlockAllRules").checked) document.getElementById("unlockAllRules").checked = false, populateRuleSelects(false);
+      document.getElementById("ruleA").value = r.a;
+      document.getElementById("ruleB").value = r.b;
+      document.getElementById("ruleC").value = r.c;
+      if (r.d >= 0) document.getElementById("ruleD").value = r.d;
+      if (r.asyncAlpha) {
+        document.getElementById("updateMode").value = "async";
+        document.getElementById("alphaSel").value = String(r.asyncAlpha);
+      } else {
+        document.getElementById("updateMode").value = "sync";
+      }
+      setView(r.view || "single");
+      renderTable();
+      run();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    tb.appendChild(tr);
+  }
+}
+
+function setView(v) {
+  currentView = v;
+  document.getElementById("viewSingle").classList.toggle("active", v === "single");
+  document.getElementById("viewCompare").classList.toggle("active", v === "compare");
+}
+
+function exportPng() {
+  const cv0 = document.getElementById("cv0"), cv1 = document.getElementById("cv1"), cv2 = document.getElementById("cv2");
+  const gap = 10, pad = 12, head = 28;
+  const out = document.createElement("canvas");
+  out.width = pad * 2 + cv0.width * 3 + gap * 2;
+  out.height = pad * 2 + head + cv0.height;
+  const ctx = out.getContext("2d");
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, out.width, out.height);
+  ctx.fillStyle = "#111827"; ctx.font = "bold 12px sans-serif";
+  [cv0, cv1, cv2].forEach((c, i) => {
+    const x = pad + i * (cv0.width + gap);
+    ctx.fillText(document.getElementById(`title${i}`).textContent, x, pad + 16);
+    ctx.drawImage(c, x, pad + head);
+  });
+  const a = document.createElement("a");
+  a.download = `multiclass_${document.getElementById("layoutSel").value}_${document.getElementById("ruleA").value}_${document.getElementById("ruleB").value}_${document.getElementById("ruleC").value}.png`;
+  a.href = out.toDataURL("image/png");
+  a.click();
+}
+
+// Wiring
+populateRuleSelects(false);
+["layoutSel", "ruleA", "ruleB", "ruleC", "ruleD", "updateMode", "alphaSel", "showFullTimeline"].forEach(id => {
+  document.getElementById(id).addEventListener("change", run);
+});
+document.getElementById("unlockAllRules").addEventListener("change", e => {
+  populateRuleSelects(e.target.checked);
+  run();
+});
+document.getElementById("seedPrev").onclick = () => { const el = document.getElementById("seedInput"); el.value = Math.max(0, (+el.value||0) - 1); run(); };
+document.getElementById("seedNext").onclick = () => { const el = document.getElementById("seedInput"); el.value = (+el.value||0) + 1; run(); };
+document.getElementById("seedRand").onclick = () => { document.getElementById("seedInput").value = Math.floor(Math.random() * 10000); run(); };
+document.getElementById("seedInput").addEventListener("change", run);
+document.getElementById("swapBC").onclick = () => {
+  const b = document.getElementById("ruleB"), c = document.getElementById("ruleC");
+  const t = b.value; b.value = c.value; c.value = t; run();
+};
+document.getElementById("viewSingle").onclick = () => { setView("single"); run(); };
+document.getElementById("viewCompare").onclick = () => { setView("compare"); run(); };
+document.getElementById("runBtn").onclick = run;
+document.getElementById("exportBtn").onclick = exportPng;
+document.getElementById("searchBox").addEventListener("input", renderTable);
+document.querySelectorAll("thead th[data-col]").forEach(th => {
+  th.onclick = () => {
+    const c = th.dataset.col;
+    if (sortCol === c) sortDesc = !sortDesc;
+    else { sortCol = c; sortDesc = true; }
+    renderTable();
+  };
+});
+attachHover("cv0", 0); attachHover("cv1", 1); attachHover("cv2", 2);
+
+buildTabs();
+renderTable();
+run();
+</script>
+</body>
+</html>
